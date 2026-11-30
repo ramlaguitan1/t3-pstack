@@ -2,6 +2,211 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-T3 rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 2.9.0-meos.1 - Sync upstream t3-pstack 2.7.0 through 2.9.0
+
+Merges `chhoumann/t3-pstack` `v2.7.0` through `v2.9.0` (`33fbd21..dd1a36c`) into the MEOS soft fork while keeping all MEOS Factory, model routing, VM offload, compaction ledger, and staging customizations intact:
+
+- Adds `/reframe` (`v2.7.0`, `v2.7.1`) and Lean 4 proof charting in `/statechart` (`v2.9.0`).
+- Updates `poteto-agent.md`, `poteto-mode/SKILL.md`, and `poteto-mode/worker.md` fallback pointers to include Antigravity and Kiro plugin paths (`v2.7.2`), keeping MEOS ledger/compact instructions and Dell Linux VM offload rules.
+- Updates installer for BOM-prefixed JSON, copy fallback on `EPERM` symlink failure, same-name skill warnings in `doctor`, and per-platform Antigravity `hooks.json` generation (`v2.7.2`, `v2.8.0`).
+- Moves plugin root `hooks.json` to Devin format (`v2.8.0`) and gates `session-start.sh` / `session-start.ps1` to sessions started by T3 Code (`v2.8.1`).
+
+## 2.9.0 - /statechart charts a Lean 4 proof and flags each unproven gap
+
+t3-pstack moves to Lauren Tan's pstack at cursor/plugins `4d5593e` ([pstack #1366](https://github.com/cursor/plugins/pull/1366)) for all three components, and pstack's version moves from 0.15.48 to 0.15.49. Only the `statechart` skill and its poteto-help row changed upstream. cursor-team-kit and thermos have no change between `9e278fe` and `4d5593e`, and their pins move with pstack's.
+
+**What changed upstream.** `/statechart` takes a Lean 4 proof as well as a TLA+ model, and picks the workflow from the first argument.
+
+- `<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]` elaborates the file once with Lean v4.34.1 and writes up to four files. `lemmas.mmd` is a flowchart of the lemmas the theorem uses, and `proof.mmd` is its proof tree, when the theorem has tactic steps. `report.md` gives the verdict, the shortest path to each unproven gap, the full axiom list, and each block's hypotheses, goals, and tactics. `facts.json` is what `scripts/lean/Extract.lean` extracts. `THEOREM` takes a full name or a unique dotted suffix.
+- The exit code is 0 for a closed proof that rests on `propext`, `Classical.choice`, and `Quot.sound` at most. It is 1 for a `sorry`, a failing step, an open goal, unchecked native code such as `native_decide`, or a custom axiom, and 2 for bad arguments, a bad view, an unsupported Lean pin, or a missing or ambiguous theorem. `--config` on a `.lean` file and `--tactics` on a `.tla` file exit 2.
+- A `--view` module gives the charts plain-English titles, lemma labels, groups, and branch labels. The compiler exits 2 on a view that would hide the target theorem, a `sorry`, a failing step, a custom axiom, native code, or a lemma that rests on one of them, and a view never changes a node's status or color.
+- Lean comes from `LEAN_SYSROOT`, then `lean` and `lake` on `PATH`, then a mise `http:lean` install of v4.34.1, pinned by URL and SHA-256 for macOS and Linux on x64 and arm64. Any other version exits 2. A run calls `lake setup-file` in the package, which writes its gitignored `.lake/` folder and can create `lake-manifest.json`. On native Windows no mise install is pinned, so Lean must come from `LEAN_SYSROOT` or `PATH`. That comes from reading `toolchain.ts`, and no Windows host ran it.
+- `references/render.md` adds light and dark CSS for the Lean charts' classes. SKILL.md says "the operator" where it said "the reader" or "the user", the term worker.md defines.
+- The compiler is `scripts/lean/`, 22 files: two frontends (the facts and the view), an IR, 11 passes, 4 backends, the pipeline, the runner, the toolchain lookup, and `Extract.lean`. `statechart.ts` and `worker.ts` send a `.lean` file to it. Seven new test files and a corpus of ten Lean proofs with their expected charts cover it. `lean-live.test.ts` runs Lean and skips unless `LEAN_SYSROOT` is set, and upstream's CI does not set it.
+
+poteto-help's row now reads "Show a TLA+ model or a Lean 4 proof as Mermaid charts, with the shortest path to each rule break or unproven gap".
+
+**What the port adapted.** Nothing in the skill. `bun tools/sync.mjs` added 88 files and updated 6, with no merge and no conflict. The new text and scripts name no Cursor tool, path, model, command, or subagent, so no substitution matches them, and the 142 rules and the 16 declared forks are unchanged. The `statechart` directory is byte-identical to upstream at `4d5593e`, with the same two executable files. The scripts' `package.json` keeps `fast-check` at 4.5.3, so the root `bun.lock` pin stays. Skill script tests already globs `plugins/pstack/skills/*/scripts/test/*.test.ts`, so it runs the seven new files, and like upstream's CI it sets no `LEAN_SYSROOT`, so lean-live's 18 tests skip there. The one port-side change is that job's comment in `ci.yml`, which now says the runner has no Lean either. Upstream's README row, guide page, and version bump sit outside every synced component, and the README's skill count stays at 67.
+
+This is a minor release, since it adds a capability to an existing skill. No user has to act, and neither hooks file changes. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and each Antigravity profile and Kiro home gets the new scripts.
+
+**Verification.**
+
+On macOS 27.0:
+
+- `bun tools/generate.mjs --check` reports 14 generated files current. `GIT_CONFIG_GLOBAL=/dev/null bun test tests/ --timeout 30000` passes 767, skips 147, and fails 0, as on 2.8.1. `validate-skills` keeps every local link inside the skills tree.
+- The dry run of each component at `4d5593e` exits 0: pstack leaves 589 files unchanged with 16 declared forks and 630 changed lines, cursor-team-kit leaves 6 unchanged, and thermos leaves 5 unchanged.
+- The `statechart` directory matches `git archive 4d5593e pstack/skills/statechart` by `diff -r`, and the same two files are executable.
+- The skill script tests as CI runs them, on Node 22.23.5 without TLC or Lean, pass 402, skip 88, and fail only the launcher symlink test under `/var`, as 2.5.2 recorded. With a physical `TMPDIR` they pass 403, skip 88, and fail 0. The new Lean files pass 94 and skip 18: lean-attribute 9, lean-cli 18, lean-deps 10, lean-render 41, lean-steps 8, and lean-view 8 pass, and lean-live skips all 18.
+- With `LEAN_SYSROOT` pointed at Lean 4.34.1, installed by mise from the tool spec `toolchain.ts` pins, lean-live passes 18 of 18, among them corpus parity for all ten proofs. With it set, the whole skill script suite passes 421, skips 70, and fails 0. The 70 skips need TLC.
+- With no `LEAN_SYSROOT` and no Lean on `PATH`, `scripts/statechart` found Lean through mise, as a first run does. On the corpus's `WithSorry.lean` it exits 1 and its report lists 2 unproven paths, and on `Clean.lean` it exits 0. Both write `lemmas.mmd`, `proof.mmd`, `report.md`, and `facts.json`, and the charts and reports match the corpus fixtures byte for byte. `--config` on a `.lean` file exits 2.
+- The vendored scripts typecheck, `bun test watch-pr` passes 106 of 106, and Prettier passes on the port's own TypeScript.
+- shellcheck 0.11.0, actionlint 1.7.12, zizmor 1.29.0, markdownlint-cli2 0.18.1, and lychee 0.24.2's offline link check pass.
+
+No run was on Windows or Linux, and none was in a live T3 thread.
+
+## 2.8.1 - The session-start hook routes only in sessions T3 Code starts
+
+The session-start hook injected its routing text into every session of a host that loads the plugin, as long as the model sheet left `session hook: on`. A Claude Code or Codex chat in a plain terminal, or in another app such as Orca, was told to dispatch through T3's `delegate_task` and to read T3's model sheet, though T3's tools were not there. That also kept t3-pstack from sitting beside another pstack port on the same machine, since both ports' routing reached every chat.
+
+**The hook checks which app started the session.** `session-start.sh` and `session-start.ps1` inject the routing text only when the environment carries one of the markers T3 Code sets for the host it starts, as t3code's source sets them:
+
+| Host | Marker T3 sets |
+| --- | --- |
+| Claude Code | `T3CODE_THREAD_ID`, and `CLAUDE_CODE_ENTRYPOINT=t3-code` unless the Claude home's settings replace it |
+| Codex | `CODEX_INTERNAL_ORIGINATOR_OVERRIDE="T3 Code"` on the app server |
+| An ACP agent, such as Kiro | `T3CODE_THREAD_ID` and `T3_ACP_MCP_ENDPOINT` |
+| Antigravity | `GEMINI_HOME` in T3's state directory, `<state dir>/providers/antigravity/<profile>` |
+
+With none of them, the hook prints what it prints when the sheet turns it off: nothing, or `{}` on Antigravity and Devin, and it exits 0. Inside T3, `session hook: off` still turns it off. An Orca session sets `ORCA_AGENT_SESSION_ID`, `ORCA_STRUCTURED_SESSION`, or `ORCA_PANE_KEY`, and the hook ignores all three, so a T3 server started from an Orca terminal still routes its own sessions. Orca's environment also carries `T3CODE_TELEMETRY_ENABLED`, so the check names each variable and never matches a `T3CODE_` prefix.
+
+| Session | 2.8.0 | 2.8.1 |
+| --- | --- | --- |
+| Started by T3 Code, on any host | Routing text, unless the sheet turns it off | The same |
+| Claude Code or Codex in a plain terminal | Routing text | Nothing |
+| An Orca chat or Orca terminal | Routing text | Nothing |
+
+**What stays the same.** Neither `hooks/hooks.json` nor `hooks/codex-hooks.json` changes, and both pins in `tools/frozen-hooks.json` stay. The root `hooks.json`, Antigravity's hooks file, and Kiro's hooks file do not change either. The routing text does not change.
+
+**How the port carries it.** Every changed file is port-only: the two session-start scripts, the READMEs, and the tests. `tests/session-hook-hosts.mjs` holds the host cases both scripts must agree on, as `tests/session-hook-sheets.mjs` holds the sheet cases.
+
+This is a port release. It syncs nothing from Lauren's pstack, so all three components stay pinned at cursor/plugins `9e278fe`, pstack 0.15.48. It is a patch release, since it fixes where the hook runs and adds no skill, capability, or harness. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and each Antigravity profile and Kiro home gets the new scripts.
+
+**Verification.**
+
+On macOS 27.0:
+
+- In an Orca chat on this Mac, with `ORCA_AGENT_SESSION_ID` set, `CLAUDE_CODE_ENTRYPOINT=orca`, and a machine sheet that reads `session hook: on`, 2.8.0's `session-start.sh` wrote the 1852-byte routing text for both `claude` and `codex`, and this release's wrote nothing. With `CODEX_INTERNAL_ORIGINATOR_OVERRIDE="T3 Code"` added, it wrote the same 1852 bytes.
+- `bun tools/generate.mjs --check` reports 14 generated files current. `GIT_CONFIG_GLOBAL=/dev/null bun test tests/ --timeout 30000` passes 767, skips 147, and fails 0. The 63 new skips are the Windows host-gate cases and the installer's new end-to-end test. `validate-skills` keeps every local link inside the skills tree.
+- The installer's end-to-end test passes 22 of 22 with Claude Code 2.1.332, Codex 0.172.0, and kiro-cli 3.5.0. With T3's markers, Codex's rollout holds the routing text once and Claude Code's SessionStart `hook_response` holds it. Without them, both hooks run and neither routes: Codex fires `hook/started` and `hook/completed` with no routed message, and Claude Code's `hook_response` lacks the text.
+- With 2.8.0's `session-start.sh`, 35 of the host-gate tests in `tests/session-hook.test.mjs` fail, the 7 cases outside T3 on each of the 5 runtimes, each with the routing text where it expects none. With each marker check removed in turn, the tests that rely on that marker alone fail.
+- PowerShell 7.4, in a Linux container under emulation, ran `session-start.ps1 codex` and `session-start.ps1 antigravity` for each host case, a Windows `GEMINI_HOME` among them. All 62 runs matched, an off sheet included. 2.8.0's script fails the 14 runs outside T3.
+- The dry run of each component at `9e278fe` exits 0: pstack leaves 501 files unchanged with 16 declared forks and 630 changed lines, as on 2.8.0, cursor-team-kit leaves 6 unchanged, and thermos leaves 5 unchanged.
+- shellcheck 0.11.0, markdownlint-cli2 0.18.1, and lychee 0.24.2's offline link check pass.
+
+No run was on Windows, in Antigravity, or in Devin, and none was in a live T3 thread. CI's Windows job runs the new cases in `tests/session-hook-windows.test.mjs` through `cmd.exe` and Windows PowerShell.
+
+## 2.8.0 - Devin runs the session-start hook, and Antigravity runs it on Windows
+
+@whyyagswhy found in [#87](https://github.com/chhoumann/t3-pstack/issues/87) why the session-start hook never ran in the Devin CLI. Devin reads a plugin's hooks from `hooks.json` at the plugin root, and that file was Antigravity's. Devin could not parse it, so it loaded the plugin without its hooks. @Sebastian85 reported in [#94](https://github.com/chhoumann/t3-pstack/issues/94) (item 2) that Antigravity's session-start hook did not run on native Windows, because the file ran it under `sh`. Both come from that one file, so this release fixes them together. Thanks to @whyyagswhy for the diagnosis and the Devin format that worked, and to @Sebastian85 for the report.
+
+**The plugin root's `hooks.json` is now Devin's.** It holds one SessionStart hook in Devin's format, with an empty matcher. @whyyagswhy found that Claude Code's `startup|resume|clear|compact` matcher did not fire in Devin and an empty one did. The hook runs `session-start.sh devin`, which wraps the routing text in the JSON Devin injects SessionStart context from: `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"..."}}`. `session hook: off` in the model sheet turns it off, as on every host, and the script then prints `{}`. Devin reads only the machine sheet, since no release read a sheet in a Devin home. The installer does not install into Devin.
+
+**The installer writes Antigravity's `hooks.json`.** Antigravity loads a plugin's hooks from that same path. The installer now writes the file into each Antigravity profile's copy, for the platform it runs on. On macOS and Linux the hook runs `sh ./hooks/session-start.sh antigravity`, and the file is byte for byte the one 2.7.2 shipped. Antigravity's hooks file has no Windows-specific command, and Antigravity runs each command with `cmd /c` on Windows. So on Windows the hook runs `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./hooks/session-start.ps1 antigravity`, the same PowerShell call Codex's hooks file makes there. `session-start.ps1` gains an `antigravity` runtime. It writes the bytes `session-start.sh` writes, reads only the machine sheet, and prints `{}` when the sheet turns the hook off. Run with no runtime, as Codex's hooks file runs it, the script does what it did before. `update` replaces a copy whose `hooks.json` differs from the one it writes, and `doctor` fails such a copy as changed.
+
+| Change | 2.7.2 | 2.8.0 | Issue |
+| --- | --- | --- | --- |
+| Devin CLI session start | Drops every pstack hook, since it cannot parse the root `hooks.json`. | Injects the routing text. | #87 |
+| Antigravity session start on Windows | Runs `sh`, so no routing text. | Runs `session-start.ps1` under Windows PowerShell. | #94, item 2 |
+| Antigravity session start on macOS and Linux | Runs `session-start.sh`. | The same hooks file and command. | |
+
+**What stays the same.** Claude Code reads `hooks/hooks.json` and Codex reads `hooks/codex-hooks.json`. Neither file changes, and both pins in `tools/frozen-hooks.json` stay. Kiro's hooks file, which the installer writes into each Kiro home, does not change either.
+
+**How the port carries it.** Every changed file is port-only: the hooks files and scripts, the installer, the generator, and the tests. The generator now checks the root `hooks.json` as Devin's file, which holds the events Claude Code's file nests under `"hooks"`. `tests/runtime-packaging.test.mjs` checks the hooks file the installer writes for Antigravity on each platform, so the generator, which the sync tool imports, does not import the installer.
+
+This is a port release. It syncs nothing from Lauren's pstack, so all three components stay pinned at cursor/plugins `9e278fe`, pstack 0.15.48. It is a minor release, since it adds Devin's session-start hook. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and each Antigravity profile gets the new hooks file.
+
+**Verification.**
+
+On macOS 27.0:
+
+- `bun tools/generate.mjs --check` reports 14 generated files current. `GIT_CONFIG_GLOBAL=/dev/null bun test tests/ --timeout 30000` passes 622, skips 84, and fails 0. The installer's end-to-end test passes 21 of 21 with Claude Code 2.1.332, Codex 0.172.0, and Kiro, and Claude Code's and Codex's session-start hooks still route there. `validate-skills` keeps every local link inside the skills tree.
+- The new tests fail against 2.7.2's code. The two Windows installer tests get `sh ./hooks/session-start.sh antigravity` where they expect the `powershell.exe` command. With 2.7.2's root `hooks.json`, all 21 Devin tests in `tests/session-hook.test.mjs` fail, since the file names no Devin command. With 2.7.2's `session-start.sh`, 20 of them fail with `unknown runtime 'devin'`.
+- `install` ran 2.7.2's installer, then this one, in a throwaway `HOME` whose T3 settings name one Antigravity instance. The update reported `updated 2.7.2 to 2.8.0`, a second run changed nothing, and `doctor` passed. The copy's `hooks.json` runs `sh ./hooks/session-start.sh antigravity`. That command, run in the copy as Antigravity runs it, printed valid JSON with one system message, the copy's routing text.
+- PowerShell 7.4.2, in a Linux container under emulation, ran `session-start.ps1 antigravity`. It wrote the same 1926 bytes as `session-start.sh antigravity`, and `{}` with the hook turned off. With no runtime it wrote the context file unchanged. 2.7.2's script wrote plain Markdown for `antigravity`.
+- The dry run of each component at `9e278fe` exits 0: pstack leaves 501 files unchanged with 16 declared forks and 630 changed lines, as on 2.7.2, cursor-team-kit leaves 6 unchanged, and thermos leaves 5 unchanged.
+- shellcheck 0.11.0, actionlint 1.7.12, markdownlint-cli2 0.18.1, and lychee 0.24.2's offline link check pass.
+
+No run here was on Windows or in Devin. CI's Windows job runs the new Antigravity cases in `tests/session-hook-windows.test.mjs` through `cmd.exe` and Windows PowerShell. No Devin CLI on this Mac loads plugins, so Devin's hook was tested only at the script and JSON level.
+
+## 2.7.2 - The installer reads PowerShell's JSON and works without symlinks, doctor warns on stale skill copies, and worker.md finds the Antigravity copy
+
+@Sebastian85 runs t3-pstack on Windows 11 with T3 Code 0.1.12, with Claude Code, Codex, and Antigravity children, and reported six gaps in [#94](https://github.com/chhoumann/t3-pstack/issues/94). This release fixes items 3 to 6. Items 1 and 2 are not in it: an Antigravity child that ends its turn while a command it moved to the background still runs, and Antigravity's session-start hook, which does not run on native Windows. #94 stays open for them. Thanks to @Sebastian85 for the report.
+
+**worker.md names every host's copy (item 3).** A `delegate_task` child whose parent's `worker.md` path does not exist on its own host reads its own host's copy instead. The kickoff line named only `${CLAUDE_CONFIG_DIR:-~/.claude}/plugins/` and `${CODEX_HOME:-~/.codex}/plugins/`, so a child on Antigravity had nowhere to look. It now also names `${T3CODE_HOME:-~/.t3}/userdata/providers/antigravity/*/config/plugins/`, where the installer copies the plugin into each Antigravity profile, and `${KIRO_HOME:-~/.kiro}/t3-pstack/`, Kiro's copy, which the same sentence also lacked. poteto-agent's search list gains the Antigravity profile beside Kiro's.
+
+**The installer reads JSON that starts with a byte-order mark (item 4).** PowerShell writes UTF-8 with a byte-order mark, and `JSON.parse` rejects it. An Antigravity profile's `config/config.json` written that way made `install`, `update`, and `doctor` fail the profile with `<path>: invalid JSON` and exit 1. A T3 `settings.json` written that way read as invalid JSON, so the installer found no T3 instance and still exited 0. Every JSON file the installer reads now drops a leading mark first.
+
+**The model sheet without symlinks (item 5).** Windows makes a symlink only in Developer Mode or an elevated shell. Elsewhere, linking a home's `t3-pstack-models.md` to the machine sheet failed with `EPERM: operation not permitted, symlink`, so `install` failed, linked no later home, and failed the same way on every rerun. On `EPERM` the home now gets a copy of the machine sheet, written atomically, and a rerun leaves a copy that already matches. `doctor` warns, without failing, that each copy won't follow later edits to the machine sheet. Once the machine sheet changes, the copy differs, and the existing `home sheets` check fails it with its move-aside fix, as it fails any home sheet that differs. Current releases read a home's sheet only when the machine sheet is missing.
+
+**doctor warns on stale same-name skills (item 6).** Claude Code and Codex load a skill in `~/.claude/skills` or `~/.agents/skills` beside the plugin's skill of the same name. `doctor` failed only a byte-identical copy, so an older copy, or one in upstream's Cursor form, passed `no plain copies of plugin skills` while the host loaded both. A new `same-name skills` check now warns, without failing, on each skill outside the plugin that shares a plugin skill's name but not its `SKILL.md`, and says to delete an old copy or rename the user's own skill. A user's own skill of the same name still never fails the run. The plain-copy check compares line ends as LF, so a copy with CRLF line ends still fails it. Kiro, which has no skill namespace, already failed every same-name skill and does as before.
+
+| Change | 2.7.1 | 2.7.2 | #94 item |
+| --- | --- | --- | --- |
+| `worker.md` fallback on Antigravity or Kiro | Names only the Claude Code and Codex plugin directories. | Names the Antigravity profile's copy and Kiro's too. | 3 |
+| Antigravity `config.json` with a byte-order mark | `install` and `doctor` fail it as invalid JSON. | Read as JSON. | 4 |
+| T3 `settings.json` with a byte-order mark | Every T3 instance is skipped, and the run passes. | Read as JSON. | 4 |
+| A home sheet where a symlink fails with `EPERM` | `install` fails and links no later home, on every run. | The home gets a copy, and `doctor` warns. | 5 |
+| A same-name skill whose `SKILL.md` differs | Passes. | `doctor` warns. | 6 |
+| A plain copy with CRLF line ends | Passes. | Fails `no plain copies of plugin skills`. | 6 |
+
+**How the port carries it.** Item 3 is two rules in `tools/substitutions.json`, the `worker.md` pointer and poteto-agent's search list. `bun tools/sync.mjs pstack 9e278fe --bootstrap` regenerated `worker.md` and `poteto-agent.md` from them, and poteto-mode's `SKILL.md`, a declared fork, carries the same text, so its own lines still differ from derived upstream by the 7 it declares. Items 4 to 6 change the installer in `tools/install/`.
+
+This is a port release. It syncs nothing from Lauren's pstack, so all three components stay pinned at cursor/plugins `9e278fe`, pstack 0.15.48. It is a patch release, since it fixes the installer and two sentences and adds no skill, capability, or harness. No user has to act, and neither hooks file changes. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and each Antigravity profile and Kiro home gets the new `worker.md`.
+
+**Verification.**
+
+On macOS 27.0:
+
+- `bun tools/generate.mjs --check` reports 14 generated files current. `GIT_CONFIG_GLOBAL=/dev/null bun test tests/ --timeout 30000` passes 594, skips 63, and fails 0. The installer's end-to-end test passes 21 of 21 with Claude Code 2.1.332 and Codex 0.172.0. `validate-skills` keeps every local link inside the skills tree.
+- Each new or changed test fails against 2.7.1 and passes here: the three "keeps its T3 insert" entries in `tests/sync.test.mjs`, which find no Antigravity path, the two byte-order-mark tests in `tests/install.test.mjs`, which fail with `invalid JSON`, the sheet test, which fails with `EPERM: operation not permitted, symlink`, and the two same-name tests, which find no warning and no failing CRLF copy. On 2.7.1 the end-to-end same-name case finds no warning, and a later case then fails on the plain copy that the aborted case left in place.
+- `install` and `doctor` ran in a throwaway `HOME` with no `claude` or `codex` on `PATH`. With a byte-order mark only in the Antigravity profile's `config.json`, 2.7.1 fails the profile with `config.json: invalid JSON` and exits 1, and 2.7.2 installs it and exits 0. With a byte-order mark in T3's `settings.json` as well, 2.7.1 reports `invalid JSON`, lists no Antigravity profile, and exits 0, and 2.7.2 installs into the profile. In the profile 2.7.2 installs, the shell glob `~/.t3/userdata/providers/antigravity/*/config/plugins/t3-pstack/skills/poteto-mode/worker.md` finds the copy, which names that path.
+- The dry run of each component at `9e278fe` exits 0: pstack leaves 501 files unchanged with 16 declared forks and 630 changed lines, as on 2.7.1, cursor-team-kit leaves 6 unchanged, and thermos leaves 5 unchanged.
+- The vendored scripts typecheck, `bun test watch-pr` passes 106 of 106, and Prettier passes on the port's own TypeScript.
+- The skill script tests, on Node 26.13.1 without TLC, pass 303, skip 70, and fail only the launcher symlink test under `/var`, as 2.5.2 recorded. With a physical `TMPDIR` they pass 304, skip 70, and fail 0.
+- shellcheck, actionlint 1.7.12, markdownlint-cli2 0.18.1, and lychee 0.24.2's offline link check pass.
+
+No run was on Windows. The sheet test forces `symlinkSync` to throw `EPERM`, and `printf` wrote the byte-order marks, not PowerShell.
+
+## 2.7.1 - /reframe lists the problems a vague description could be
+
+t3-pstack moves to Lauren Tan's pstack at cursor/plugins `9e278fe` ([pstack #1326](https://github.com/cursor/plugins/pull/1326)) for all three components, and pstack's version moves from 0.15.47 to 0.15.48. Only pstack changed upstream. cursor-team-kit and thermos have no change between `2dd5c0c` and `9e278fe`, and their pins move with pstack's.
+
+**What changed upstream.** `reframe` gains a step before its terms. When your description could name more than one problem, it first lists the two or three problems it could be, each with the one term that names it and the sign that would tell it apart from the others. Then it teaches the words for the most likely one and says why it picked it. Before, it gave its terms for whichever problem it read your description as.
+
+**What the port adapted.** Nothing. `bun tools/sync.mjs` updated `skills/reframe/SKILL.md`, with no merge and no conflict. No substitution matches the new paragraph, so the skill stays byte-identical to upstream at `9e278fe`. The paragraph names no Cursor mechanism, so it reads the same on T3. The 142 rules and the 16 declared forks are unchanged. poteto-help's reframe row has no change upstream. Upstream's reworded README row and its version bump sit outside every synced component.
+
+This is a patch release, since it rewords a skill and adds no skill, capability, or harness. No user has to act, and neither hooks file changes. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again.
+
+**Verification.**
+
+On macOS 27.0:
+
+- `bun tools/generate.mjs --check` reports 14 generated files current. `GIT_CONFIG_GLOBAL=/dev/null bun test tests/ --timeout 30000` passes 589, skips 63, and fails 0. `validate-skills` keeps every local link inside the skills tree.
+- The dry run of each component at `9e278fe` exits 0: pstack leaves 501 files unchanged with 16 declared forks and 630 changed lines, as on 2.7.0, cursor-team-kit leaves 6 unchanged, and thermos leaves 5 unchanged.
+- `skills/reframe/SKILL.md` matches upstream's file at `9e278fe` byte for byte, by `cmp` against `git show 9e278fe:pstack/skills/reframe/SKILL.md`.
+- The vendored scripts typecheck, `bun test watch-pr` passes 106 of 106, and Prettier passes on the port's own TypeScript. The installer's CLI test passes 2 of 2, and the Windows hook test skips all 23 on macOS.
+- The skill script tests, on Node 26.13.1 without TLC, pass 303, skip 70, and fail only the launcher symlink test under `/var`, as 2.5.2 recorded. With a physical `TMPDIR` they pass 304, skip 70, and fail 0.
+- shellcheck, actionlint 1.7.12, markdownlint-cli2 0.18.1, and lychee 0.24.2's offline link check pass.
+
+## 2.7.0 - /reframe teaches the expert words for what you're building
+
+t3-pstack moves to Lauren Tan's pstack at cursor/plugins `2dd5c0c` ([pstack #1324](https://github.com/cursor/plugins/pull/1324)) for all three components, and pstack's version moves from 0.15.46 to 0.15.47. Only pstack changed upstream. cursor-team-kit and thermos have no change between `0b46ec3` and `2dd5c0c`, and their pins move with pstack's.
+
+**What changed upstream.** A new skill, `reframe`, is for when you can't name what you're building, so you can't ask an agent for it clearly. It starts from your own files, code, and description, not a summary.
+
+- It gives 8 to 12 expert terms, ranked by how much each would change what gets built. Each comes with its meaning in one plain sentence, the part of your description it names, a real project, paper, or system that uses it that way, with a link, and what it lets you ask an agent for.
+- It picks 2 or 3 neighboring fields that solved the same shape of problem under other names, and says what carries over, where the analogy breaks, and which terms come back.
+- It names what you didn't mention but should care about, then rewrites your description with the new words.
+- It opens every link and cuts any citation it can't confirm.
+
+It keeps Lauren's `disable-model-invocation`, so it runs when you type it: `/t3-pstack:reframe` on Claude Code and Antigravity, `$t3-pstack:reframe` on Codex, and `/reframe` on Kiro. poteto-help gains its row.
+
+**What the port adapted.** Nothing. `bun tools/sync.mjs` added `skills/reframe/SKILL.md` and updated poteto-help, with no merge and no conflict. No substitution matches the new skill or the new row, so the skill is byte-identical to upstream at `2dd5c0c` and the row is Lauren's line as she wrote it. The 142 rules and the 16 declared forks are unchanged. Every host finds a skill by its directory, so no registration list changes. The README's skill count moves to 67. Upstream's README row, the paragraph and example in its `docs/guide/02-poteto-mode.md`, and its version bump sit outside every synced component.
+
+This is a minor release, since it adds a skill. No user has to act, and neither hooks file changes. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and each Kiro home links `reframe`.
+
+**Verification.**
+
+On macOS 27.0:
+
+- `bun tools/generate.mjs --check` reports 14 generated files current. `GIT_CONFIG_GLOBAL=/dev/null bun test tests/ --timeout 30000` passes 589, skips 63, and fails 0. `validate-skills` keeps every local link inside the skills tree.
+- The dry run of each component at `2dd5c0c` exits 0: pstack leaves 501 files unchanged with 16 declared forks and 630 changed lines, as on 2.6.1, cursor-team-kit leaves 6 unchanged, and thermos leaves 5 unchanged.
+- `skills/reframe/SKILL.md` matches upstream's file at `2dd5c0c` byte for byte, by `diff` against `git show 2dd5c0c:pstack/skills/reframe/SKILL.md`.
+- The vendored scripts typecheck, `bun test watch-pr` passes 106 of 106, and Prettier passes on the port's own TypeScript. The installer's CLI test passes 2 of 2, and the Windows hook test skips all 23 on macOS.
+- The skill script tests, on Node 26.13.1 without TLC, pass 303, skip 70, and fail only the launcher symlink test under `/var`, as 2.5.2 recorded. With a physical `TMPDIR` they pass 304, skip 70, and fail 0.
+- shellcheck, actionlint 1.7.12, markdownlint-cli2 0.18.1, and lychee 0.24.2's offline link check pass.
+
 ## 2.6.2-meos.12 - Only a check about the change stops a Factory Gate
 
 - `meos-factory` Gate: only a check about the change, at the head, makes the Gate `not-confident`. A step after production that the Release can safely come before, the Google sign-in smoke step on a change that cannot affect sign-in, the model that ran, and a failure that also fails on the base never do. They stay out of the Gate command. A workflow change that the Owner's yes does not cover, an unverified production migration and every hold in promote's **Needs a person** list still make the Gate `not-confident`.
