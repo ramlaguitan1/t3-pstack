@@ -48,8 +48,17 @@ Load `poteto-mode` (`../poteto-mode/SKILL.md`) and follow its matching playbook 
      - another hold that promote's Gate names under **Needs a person**, such as a production data change that cannot be undone;
      - the diff changes a file under `.github/workflows/`, and the Owner's yes from step 3 does not cover the workflow change at the head (`--check "Review the workflow change at <head or ship commit>"`).
 
-     `meos job gate --result not-confident --reason "<why>" [--check "<what the Owner must do before he approves>"] [--p1-blocks]`
-   - These never make the Gate not-confident. Leave each one out of the Gate command: the Hub shows a Gate's checks, or else its reasons, as the Owner's list of work before he approves. The PR holds them, as an open box under **After production** or a line in the verdict comment:
+     `meos job gate --result not-confident --reason "<why>" --check "<one thing the Owner must do or confirm>" [--check "<the next thing>"]... [--p1-blocks]`
+
+     The Hub refuses a not-confident Gate, and a Gate with `--p1-blocks`, that has no `--check`. The checks are the Owner's list of work in the Hub, and he reads them before anything else. Write each one for him:
+     - One act for each `--check`. Split a step that has several acts into several checks, in the order he does them.
+     - Start with the act. When another person must act first, start with that person and the ask: `Ask Diona to approve this command: <the exact command>`.
+     - Give the exact command or the link, so he needs no second page to know what to do.
+     - No `Person:` label, no note of where the step came from (such as `Review on staging, Person box`), and no model name.
+     - Never start a check with the word `Approve`. That word is the Hub's button, and the button ships the change. Start with `Ask`, `Run`, `Open`, `Confirm that` or `Accept that`.
+
+     Each `--reason` is one plain sentence that says why the Gate waits, with no model name.
+   - These never make the Gate not-confident. Leave each one out of the Gate command: the Hub shows a Gate's checks as the Owner's list of work before he approves. The PR holds them, as an open box under **After production** or a line in the verdict comment:
      - a step under **After production** that the Release can safely come before: a deploy by hand, a config change, a look at production, a vendor ask. Decide when a step is due from the issue, the PR and the runbook. A step that production needs first is a pre-merge step, whatever heading it is under: move it to **Review on staging** and gate not-confident;
      - the Google sign-in smoke step, when the change cannot affect real Google sign-in;
      - the model that ran a review or the Verifier, a usage-limit fallback included;
@@ -72,7 +81,7 @@ If you hit a genuine blocker that needs the Owner (ambiguous requirement, missin
 
 ## 4. No change needed
 
-End the Job with no change, and ask the Owner nothing, in each of these cases. Decide it before Verifying and before a PR is open: after that the Hub refuses `meos job close`. Do the case's steps on GitHub as the Owner, run `meos job close --reason "<one-line reason>"`, and end the turn.
+End the Job with no change, and ask the Owner nothing, in each of these cases. Decide it as early as you can. The Hub takes `meos job close` up to Verifying, while this attempt has no PR; with a PR, or in the PR Step, it refuses the close. When you find the case in Verifying and no PR is open, close the Job there. Do not report it as Failed: a Failed Job waits for the Owner. Do the case's steps on GitHub as the Owner, run `meos job close --reason "<one-line reason>"`, and end the turn.
 
 - **Shipped, or a duplicate.** The fix is in production (on the default branch, in a direct-route repo), or another issue covers this issue's whole scope: comment the proof (the PR, the commit or the other issue), remove `ready` or `in-progress`, and close the issue.
 - **Fixed on `staging`.** Comment the Staging PR's link, make sure that PR lists this issue, and replace `ready` or `in-progress` with `on-staging`. The issue stays open until production.
