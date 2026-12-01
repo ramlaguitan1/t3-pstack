@@ -207,6 +207,12 @@ On macOS 27.0:
 - The skill script tests, on Node 26.13.1 without TLC, pass 303, skip 70, and fail only the launcher symlink test under `/var`, as 2.5.2 recorded. With a physical `TMPDIR` they pass 304, skip 70, and fail 0.
 - shellcheck, actionlint 1.7.12, markdownlint-cli2 0.18.1, and lychee 0.24.2's offline link check pass.
 
+## 2.6.2-meos.13 - A Factory Gate names the Owner's steps as plain acts
+
+- `meos-factory` Gate: a not-confident Gate, and a Gate with `--p1-blocks`, needs at least one `--check`, and the Hub refuses one with none. Each check is one act for the Owner: it starts with the act, or with the person who must act first, gives the exact command or link, and has no `Person:` label, no source note and no model name. A check never starts with the word `Approve`, which is the Hub's button. A `--reason` is one plain sentence with no model name.
+- `meos-factory` Gate: the Hub shows a Gate's checks as the Owner's list of work. It no longer shows a Gate's reasons as checks.
+- `meos-factory` No change needed: the Hub takes `meos job close` up to Verifying, while the attempt has no PR. A Job that finds the case in Verifying closes there and does not end as Failed.
+
 ## 2.6.2-meos.12 - Only a check about the change stops a Factory Gate
 
 - `meos-factory` Gate: only a check about the change, at the head, makes the Gate `not-confident`. A step after production that the Release can safely come before, the Google sign-in smoke step on a change that cannot affect sign-in, the model that ran, and a failure that also fails on the base never do. They stay out of the Gate command. A workflow change that the Owner's yes does not cover, an unverified production migration and every hold in promote's **Needs a person** list still make the Gate `not-confident`.
