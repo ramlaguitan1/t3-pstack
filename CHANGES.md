@@ -2,6 +2,14 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-T3 rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 2.9.1-meos.2 - The Factory stops re-gating work the Owner already reviewed
+
+Every Factory ticket went through the Owner: triage sends one that needs a person to `planning`, and only the Owner moves it to `ready`. The Gate still held such tickets on the person steps they named, so the Owner saw the same ask again.
+
+- `meos-factory` treats each person step, approval, data change and decision that the ticket, its triage comment or its planning comments name as approved. None becomes a `meos job ask`, a Gate `--check` or `needs-human`.
+- The Verifier runs a step that asks a member to look at or use their own page on staging, signed in as that member through the repo's verify skill (Work Queue: `login-staging --as <email>`).
+- A step no agent can run moves to **After production** as an open box, instead of holding the Gate.
+
 ## 2.9.1-meos.1 - Sync upstream t3-pstack 2.7.0 through 2.9.1
 
 Merges `chhoumann/t3-pstack` `v2.7.0` through `v2.9.1` (`33fbd21..89bba3c`) into the MEOS soft fork (`v2.6.2-meos.13`) while keeping all MEOS Factory, model routing, VM offload, compaction ledger, and staging customizations intact:
