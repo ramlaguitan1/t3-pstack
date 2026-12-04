@@ -2,6 +2,16 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-T3 rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 2.9.1-meos.3 - Needs you holds only real blockers
+
+Factory Jobs still asked the Owner about pushes of workflow files and about client approvals he already holds, and their threads stayed in the sidebar while they waited.
+
+- `meos-factory` lists what a Needs you ask may hold: a login, secret or access no agent has, an act that cannot be undone, access only a client has, or a requirement nothing settles. The lead decides everything else and writes the choice in the PR body.
+- A change under `.github/workflows/` is pushed and gated like any other file, with no Owner question and no Gate check.
+- On Knowmad repos the Owner holds Diona's approvals (since 2026-12-04). A Gate check or question goes to Diona only for access only she has, and it carries the ready-to-send message to her.
+- The lead snoozes its thread while the Job waits in Needs you (a question or a `not-confident` Gate), and unsnoozes it when a message arrives. The Owner may answer an ask in plain words instead of an option.
+- The Verifier runs on `claudeAgent/claude-haiku-5-5 effort=high`, with `claude-code-200k/claude-sonnet-5-5 effort=high` as its usage-limit fallback.
+
 ## 2.9.1-meos.2 - The Factory stops re-gating work the Owner already reviewed
 
 Every Factory ticket went through the Owner: triage sends one that needs a person to `planning`, and only the Owner moves it to `ready`. The Gate still held such tickets on the person steps they named, so the Owner saw the same ask again.
