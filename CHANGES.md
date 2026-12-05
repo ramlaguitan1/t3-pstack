@@ -2,6 +2,15 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-T3 rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 2.9.1-meos.4 - meos-factory matches the MEOS Hub of 2026-12-05
+
+The MEOS Hub deployed on 2026-12-05 (massive-edge-os `58066cbb`) checks what a Gate names, carries drafts for other people, and gives each Release an id and its own branch. `meos-factory` now uses these commands.
+
+- Every Gate on the staging route passes `--pr <Staging PR number> --ship <the ship commit the Gatekeeper reviewed>`. A confident Gate without them ships nothing, and the Runner asks the thread to gate again. The Hub refuses a `--pr` or `--ship` that no longer matches.
+- A question that needs another person (Diona, for access only she has) passes `--draft "<ready-to-send message in the Owner's voice>"`. The message is no longer in the question or in a Gate check.
+- The Release turn names `--id <Release id>` on each `meos job release` command, pushes from `release/<Release id>`, and runs `meos job release check` before the Production PR and before the merge. A stop first closes the Release's own Production PR and branch, and adds `--until <issue URL>` when the Release waits on one issue's fix.
+- The Gate step has **Decide, then report**, in the words of the promote skill: a choice an agent can make is never a check. The lead records it as a `Decided:` reason and stays confident. It follows poteto-mode's **Never Block on the Human**.
+
 ## 2.9.1-meos.3 - Needs you holds only real blockers
 
 Factory Jobs still asked the Owner about pushes of workflow files and about client approvals he already holds, and their threads stayed in the sidebar while they waited.
