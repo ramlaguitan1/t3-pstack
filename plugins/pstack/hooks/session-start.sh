@@ -42,8 +42,16 @@ case "${1:-}" in
     reader="$2/skills/setup-pstack/scripts/read-sheet.sh"
     context="$2/hooks/session-start-context.md"
     ;;
+  opencode)
+    # hooks/opencode.mjs passes the plugin root, and runs this only for a
+    # session whose system prompt holds T3's orchestration section. No
+    # released version read a sheet in an OpenCode home.
+    home_sheet=
+    reader="$2/skills/setup-pstack/scripts/read-sheet.sh"
+    context="$2/hooks/session-start-context.md"
+    ;;
   *)
-    echo "session-start.sh: unknown runtime '${1:-}' (expected claude, codex, antigravity, devin, or kiro)" >&2
+    echo "session-start.sh: unknown runtime '${1:-}' (expected claude, codex, antigravity, devin, kiro, or opencode)" >&2
     exit 2
     ;;
 esac
@@ -63,9 +71,10 @@ fi
 # CODEX_INTERNAL_ORIGINATOR_OVERRIDE for Codex, T3CODE_THREAD_ID and
 # T3_ACP_MCP_ENDPOINT for an ACP agent such as Kiro, and a GEMINI_HOME in its
 # state directory for Antigravity. A plain terminal and another app, such as
-# Orca, set none of them.
+# Orca, set none of them. T3 sets none on OpenCode either, and
+# hooks/opencode.mjs has already found T3's section in the session.
 t3=false
-if [ -n "${T3CODE_THREAD_ID:-}" ] || [ -n "${T3_ACP_MCP_ENDPOINT:-}" ] ||
+if [ "$1" = opencode ] || [ -n "${T3CODE_THREAD_ID:-}" ] || [ -n "${T3_ACP_MCP_ENDPOINT:-}" ] ||
   [ "${CLAUDE_CODE_ENTRYPOINT:-}" = t3-code ] ||
   [ "${CODEX_INTERNAL_ORIGINATOR_OVERRIDE:-}" = 'T3 Code' ]; then
   t3=true
@@ -79,16 +88,33 @@ if ! $t3 || printf '%s\n' "$normalized" | grep -qx 'session hook: off'; then
   off=true
 fi
 
+# The sheet's role lines follow the context, with its defaults and budget, so
+# a chat has its targets before it picks a tool for its first subagent. Other
+# comments, blank lines, and the `session hook:` line stay out, and a sheet
+# with no role line adds nothing.
+sheet_lines() {
+  printf '%s\n' "$normalized" | sheet=$sheet awk '
+    /^# (defaults|budget):/ { lines = lines $0 "\n" }
+    !/^(#|session hook:|[ \t]*$)/ { lines = lines $0 "\n"; roles++ }
+    END { if (roles) printf "\nModel sheet (%s):\n%s", ENVIRON["sheet"], lines }'
+}
+
 if [ -n "$reply_head" ]; then
   if $off; then
     echo '{}'
   else
-    awk -v head="$reply_head" -v tail="$reply_tail" 'BEGIN { printf "%s\"", head }
+    sheet_lines | awk -v head="$reply_head" -v tail="$reply_tail" 'BEGIN { printf "%s\"", head }
       { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, "\\r"); printf "%s\\n", $0 }
-      END { print "\"" tail }' "$context"
+      END { print "\"" tail }' "$context" -
   fi
 elif ! $off; then
-  cat "$context"
+  # OpenCode skills have no namespace, and OpenCode refuses
+  # `t3-pstack:poteto-mode`, so its text names each skill bare.
+  if [ "$1" = opencode ]; then
+    sed 's/t3-pstack://g' "$context"
+  else
+    cat "$context"
+  fi
   # Kiro loads each skill through a link with no plugin namespace.
   if [ "$1" = kiro ]; then
     printf '\n%s%s%s\n' \
@@ -96,4 +122,5 @@ elif ! $off; then
       "$2" \
       "\`. Kiro reaches each skill through a link, so a skill's path does not lead there. T3's tools come from the \`t3-code\` MCP server, and Kiro can defer MCP tools. Load \`delegate_task\` and each other T3 tool with the tool-loading tool before its first call."
   fi
+  sheet_lines
 fi
