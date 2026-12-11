@@ -6,10 +6,22 @@
       "since": "2.6.2-meos.1",
       "upstream": "not-proposed"
     },
+    "plugins/pstack/skills/create-verification-skill/SKILL.md": {
+      "kind": "policy",
+      "why": "Adds the MEOS Dell Linux control-plane rule: a generated verify skill runs builds, dev servers, and Stagehand checks inside a boxes.dev devbox through vm-offload when the repo has a vmpool project, and destroys the devbox when done.",
+      "since": "2.6.2-meos.7",
+      "upstream": "not-proposed"
+    },
     "plugins/pstack/skills/poteto-mode/SKILL.md": {
       "kind": "policy",
       "why": "Carries four rules from Michael Denyer's pstack-claude in T3 wording plus MEOS model routing (200k code / 300k UI Claude instances, Sonnet routine tasks, GPT-6.1 Terra verifier, Haiku/DeepSeek Flash swarm fallback, native antigravity -> antigravity_2 failover, and Boxes.dev VM offloading).",
       "since": "2.0.0-rc.2",
+      "upstream": "not-proposed"
+    },
+    "plugins/pstack/skills/poteto-mode/playbooks/autopilot-full.md": {
+      "kind": "policy",
+      "why": "Batches CI by default in a multi-PR program: each PR merges into the integration branch on its verdict and its touched-path checks, and one full CI run per wave tests the integration branch, in place of a full CI wait on every head.",
+      "since": "2.6.2-meos.6",
       "upstream": "not-proposed"
     },
     "plugins/pstack/skills/poteto-mode/playbooks/feature.md": {
@@ -95,6 +107,12 @@
       "why": "Holds a worktree with untracked scratch, with an ignored file whose last component is not a named build or cache directory, with a commit only HEAD or its reflog reaches, or that git cannot read, the ignored and reflog checks ported from Michael Denyer's pstack-claude #277, passes --untracked-files so a status.showUntrackedFiles=no config hides nothing, fetches the base only under --fetch, sets GIT_OPTIONAL_LOCKS=0 so its git status never rewrites a worktree's index, reads each worktree path whole, so a path with a space is not cut at the space, reads a base under a remote's name and origin/<branch> by their full refs/remotes/ names, so a local branch or tag named origin/main cannot make unmerged work read as merged, takes a branch's open PR over a newer closed or merged one, both fixes from Michael Denyer's pstack-claude #423 and #424, and names the branch from its full ref, so a tag of the same name cannot hide its PR.",
       "since": "2.0.0-rc.7",
       "upstream": "https://github.com/cursor/plugins/issues/449"
+    },
+    "plugins/pstack/skills/poteto-mode/worker.md": {
+      "kind": "policy",
+      "why": "Adds the MEOS Dell Linux control-plane rule for leaf workers: Docker, dev servers, headless browsers, and heavy builds or test suites run in a boxes.dev devbox through vm-offload when the repo has a vmpool project.",
+      "since": "2.6.2-meos.7",
+      "upstream": "not-proposed"
     },
     "plugins/pstack/skills/setup-pstack/SKILL.md": {
       "kind": "port-feature",

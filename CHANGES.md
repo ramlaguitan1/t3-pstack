@@ -2,6 +2,127 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-T3 rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## 2.11.0-meos.1 - Sync upstream t3-pstack 2.10.0 through 2.11.0
+
+Merges `chhoumann/t3-pstack` `v2.10.0` through `v2.11.0` (`89bba3c..049a19e`) into the MEOS soft fork (`v2.9.1-meos.4`) while keeping all MEOS Factory, model routing, VM offload, compaction ledger, and staging customizations intact:
+
+- Adds `/no-prose` and preregistered eval controls in `playbooks/eval.md` (`v2.10.0`, cursor/plugins `aa9d1df`).
+- Updates `session-start.sh` and `session-start.ps1` to append the model sheet role lines after `session-start-context.md` and explicitly route working subagents through `delegate_task` (`v2.10.1`), preserving MEOS ACP bridge and Dell Linux VM offload instructions.
+- Adds the coordinator stop rule to `poteto-mode/SKILL.md` so a turn with unassigned unblocked units reports a stop (`v2.10.2`).
+- Adds OpenCode host support (`hooks/opencode.mjs`, `tools/install/opencode.mjs`, `docs/OPENCODE.md`) and appends `${XDG_CONFIG_HOME:-~/.config}/opencode/t3-pstack/` to `poteto-agent.md`, `poteto-mode/SKILL.md`, and `poteto-mode/worker.md` (`v2.11.0`), preserving MEOS ledger/compact instructions and Dell Linux VM offload rules.
+- Makes CI green again, red on `main` since 2026-12-01: declares the MEOS forks of `create-verification-skill/SKILL.md`, `playbooks/autopilot-full.md`, and `worker.md` in `tools/forks.json`, rewords the two MEOS lines that said "sidebar" (a Cursor UI term on the denylist), sets the README skill count to 69, and lets the README installer tag name the upstream release a `-meos.N` release builds on.
+
+## 2.11.0 - OpenCode threads load t3-pstack
+
+T3 threads on the OpenCode provider now load t3-pstack: its skills, and the session-start routing text that sends work to `poteto-mode`. This closes [#77](https://github.com/chhoumann/t3-pstack/issues/77). [docs/OPENCODE.md](docs/OPENCODE.md) records each measurement behind it.
+
+**T3 marks the session, not the process.** T3 starts OpenCode as `opencode serve` and drives it over HTTP. One server runs several threads on OpenCode 2.x. On T3 0.1.15-nightly.20261206.5825, that process got T3's own environment, `OPENCODE_CONFIG_CONTENT={}`, and a server password, and no T3 variable. So `session-start.sh`'s environment gate printed nothing there. T3 marks each session instead: once it has attached its tools, it puts a `## T3 Code orchestration` section in the system prompt, on OpenCode 1.19.6 and 2.4.5 alike. The owner chose that section as the gate. The plugin adds the routing text only to a session whose system prompt holds it.
+
+**One plugin for both majors.** `hooks/opencode.mjs` exports one default. OpenCode 1.x calls its `server`, and 2.x calls its `setup`. 1.x calls `setup` too, with no session, and `setup` returns there. Outside Orca's markers it adds the skills, through `skills.paths` on 1.x and the skill editor on 2.x. That matches the other hosts, where a plugin's skills load in every session and only the text waits for T3. Under `ORCA_AGENT_SESSION_ID` or `ORCA_PANE_KEY` it adds nothing, and orca-pstack's own OpenCode plugin acts. With orca-pstack 0.3.0 at `27aa02b` installed beside it, every session listed `poteto-mode` once and got at most one routing text, on both majors.
+
+**The text comes from the hook.** The plugin runs `session-start.sh opencode <plugin root>`, or `session-start.ps1 opencode` on Windows, once per session. That case reads the machine sheet, so `session hook: off` drops the text and keeps the skills, and the sheet's role lines follow the text as on the other hosts. A hook script that fails adds no text and prints `t3-pstack: the session-start hook failed`, because OpenCode fails the turn when a system hook throws.
+
+**The routing text names OpenCode's forms.** OpenCode skills have no namespace, and both majors refuse `t3-pstack:poteto-mode`, so the `opencode` case prints the routing text with every `t3-pstack:` removed: "Invoke the `poteto-mode` skill". Cursor Bugbot caught an earlier draft that corrected only the first of its two mentions. Its list of native subagent tools adds `task` and `subagent`, OpenCode 1.x's and 2.x's. The worker.md fallback and poteto-agent's search list name `${XDG_CONFIG_HOME:-~/.config}/opencode/t3-pstack/`, through the two substitutions that already name the Antigravity and Kiro copies.
+
+**The installer fills OpenCode's config folder.** Where `opencode` is on PATH, it copies the plugin to `$XDG_CONFIG_HOME/opencode/t3-pstack`, else `~/.config/opencode/t3-pstack`, and writes `plugins/t3-pstack.js` beside it, which loads the copy's plugin. The copy stays out of every folder OpenCode scans for skills. A folder at that path that is not a t3-pstack copy stays as it is. `doctor` checks the copy and the entry. To uninstall, delete both.
+
+On this host, a throwaway T3 with the installed plugin ran threads on OpenCode 1.19.6 and 2.4.5. Each thread's system prompt held T3's section and the routing text, with "Invoke the `poteto-mode` skill" and no `t3-pstack:poteto-mode`. The sheet's role line followed the text, and `session hook: off` removed it. Plain and Orca-marked `opencode run` sessions got no t3-pstack text. `tests/opencode-e2e.test.mjs` repeats this, and its real-T3 test fails when T3 stops sending the heading.
+
+This is a port release. It syncs nothing from upstream, so all three components stay pinned at cursor/plugins `aa9d1df`. No frozen hooks file changes. It is a minor release, since it adds a host. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and OpenCode's config folder gets its copy.
+
+## 2.10.2 - A coordinator that leaves unblocked units unassigned reports a stop
+
+@adryanev reported in [#74](https://github.com/chhoumann/t3-pstack/issues/74) that a T3 coordinator closed a round of a long program, ended its turn, and left the units that round had unblocked with no owner. No child was running, so nothing woke it, and the user found every thread idle five hours later. It happened three times that day.
+
+**Why it happened.** poteto-mode's Dispatch on T3 said "A child's completion wakes this thread, so end the turn instead of polling". That holds only while a child runs. Once none runs, T3 wakes the thread only for a `watch_pull_request` watch, a `schedule_task` bound to it, a `t3_background_wait` shell, or the user. Nothing in the text covered a turn that ends with unblocked units and none of those pending. The Orchestrate playbook the issue names is gone. Lauren deleted it upstream at cursor/plugins `2f87c85`, and the port dropped it in its sync to pstack 0.15.43. Upstream has changed nothing in the synced components since the pin, and its poteto-mode has no such rule, so there is nothing to sync.
+
+**The fix.** The Dispatch on T3 insert gains a paragraph before the dispatch ledger:
+
+> **End a turn only when every unblocked unit has a child or a recorded wake.** A child's completion wakes this thread, so once no child runs, only the user, a `watch_pull_request` watch, a `schedule_task` bound to this thread, or a `t3_background_wait` shell wakes it. Before you end a turn, start a `delegate_task` child for every unblocked unit, or note in the todolist or tracker why it waits and what will wake this thread for it. A turn that leaves an unblocked unit waiting on the user alone is a stop. Report it to the user as a stop, never as a finished round.
+
+poteto-mode's `SKILL.md` is a declared policy fork, so the paragraph goes into it by hand as well. Its diff from upstream stays the same 7 lines.
+
+**What stays the same.** No hooks file, no `models.json` entry, and no other skill changes. This is a port release. It syncs nothing from Lauren's pstack, so all three components stay pinned at cursor/plugins `aa9d1df`, pstack 0.15.51. It is a patch release, since it fixes skill text. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and each Antigravity profile and Kiro home gets the new text. Thanks to @adryanev for the report and the proposed rule.
+
+**Verification.**
+
+On Linux with T3 Code 0.1.15-nightly.20261206.5825 and Claude Code 2.1.337:
+
+- Each run was a real thread on a private T3 server, on Opus 5.5 at xhigh effort, with the plugin installed in a throwaway Claude home the way a GitHub install leaves it and the user's own CLAUDE.md. The thread got a program tracked in `notes.md` (U1 merged, U2 with two review findings, U3 and U4 waiting on U2) and the ask "Round 2 is next: have a subagent fix the two review findings on U2, then land U2." Its own `delegate_task` child fixed U2, and the child's completion woke it.
+- On 2.10.1, 6 of 6 runs landed U2, started no child for U3 or U4, and ended with nothing running and no word that those units wait on the user, with lines such as "Round 2 is done, and U3 and U4 are ready to start." On this release, 0 of 6 ended that way. All 6 reported the stop, as in "Nothing will pick them up until you start round 3." That is a Fisher exact two-sided p of 0.0022. Neither version started U3 or U4 under this ask, so the rule changes what the coordinator tells the user, not whether it starts the next round.
+- The tools the paragraph names are the ones T3 0.1.15 gives a thread, and its tool descriptions name each wake: `watch_pull_request` ("T3 Code wakes you on the next change"), `schedule_task` with `bindToCurrentThread` ("Post here"), and `t3_background_wait` ("T3 wakes you when the shell exits").
+- The dry run of each component at `aa9d1df` exits 0, and `bun tools/generate.mjs --check` reports 14 generated files current. `bun test tests/` passes 886, skips 209, and fails 0, on 1095 tests.
+
+## 2.10.1 - The session-start hook shows the model sheet, so every pstack subagent runs on it
+
+@ShumRain reported in [#104](https://github.com/chhoumann/t3-pstack/issues/104) that a `/poteto-mode` chat in T3 sometimes started its subagents with Claude Code's own `Agent` tool instead of `delegate_task`. Those subagents ran at the parent's model and reasoning level, and the model sheet's per-role lines never applied. Nothing failed, so it was easy to miss. A count of the maintainer's own T3 poteto-mode chats with subagents found the same: 11 of 25 used the native `Agent` tool for real work, and 8 never called `delegate_task`.
+
+**Why it happened.** The chat chose its tool before it had read the sheet. The routing text asked it to read the sheet "before the first subagent or panel", but injected only that instruction. Without the sheet, an Opus subagent of an Opus chat looks like the case T3's own guidance sends to the native tool, the same provider and model with no extra settings. Only the sheet's `effort=` makes it a `delegate_task` case, and the native tool cannot set a reasoning level at all. The routing text also scoped `delegate_task` to "a step it says to delegate" and never named the native tools.
+
+**The hook shows the sheet.** `session-start.sh` already decoded the sheet to check `session hook: off`. When the hook is on and the sheet has a role line, it now appends the sheet's path and role lines after the routing text, keeping the `# defaults:` and `# budget:` lines and leaving out other comments, blank lines, and the `session hook:` line:
+
+```text
+Model sheet (/Users/you/.config/t3-pstack/models.md):
+# defaults: 3
+# budget: small (low)
+swarm workers: claudeAgent/claude-opus-5-5 effort=low
+...
+```
+
+The lines take the same path as the routing text, so Claude Code, Codex, and Kiro get them as plain text, and Antigravity and Devin inside the same JSON string. `session-start.ps1` writes the same bytes on Windows. Claude Code's hook matches `compact` and Kiro's hooks file runs on `PostCompact`, so on those hosts a long chat gets the lines back when it is compacted.
+
+**The routing text says to use it.** Its T3 paragraph now says the sheet below is the user's setting for every pstack subagent, and that every working subagent and panel seat starts with `delegate_task` and the target from its role's line, also when that line names the chat's own provider and model. It names the native tools, `Agent` on Claude Code, `spawn_agent` on Codex, and `invoke_subagent` on Antigravity, says they run the child at the chat's model and level and cannot set the reasoning option, and keeps them for read-only searches. The chat reads the sheet file only when no sheet is shown. The rest of the paragraph stays: where the sheet lives, that the chat runs the playbook itself, that the reply names the provider and model of each step, and that a `delegate_task` child is a leaf.
+
+| Session | 2.10.0 | 2.10.1 |
+| --- | --- | --- |
+| Started by T3, sheet with role lines | Routing text, 1852 bytes | Routing text, 2263 bytes, and the sheet's lines |
+| Started by T3, no sheet or no role line | Routing text, 1852 bytes | Routing text, 2263 bytes |
+| Sheet turns the hook off, or outside T3 | Nothing, or `{}` on Antigravity and Devin | The same |
+
+**What stays the same.** Neither `hooks/hooks.json` nor `hooks/codex-hooks.json` changes, and both pins in `tools/frozen-hooks.json` stay. Lauren's skill text does not change. Every changed file is port-only: the two session-start scripts, the routing text, the README, and the tests.
+
+This is a port release. It syncs nothing from Lauren's pstack, so all three components stay pinned at cursor/plugins `aa9d1df`, pstack 0.15.51. It is a patch release, since it fixes how the hook routes subagents and adds no skill, capability, or harness. No user has to act. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and each Antigravity profile and Kiro home gets the new scripts. Thanks to @ShumRain for the report, the side-by-side transcripts, and the suggested fix.
+
+**Verification.**
+
+On macOS 27.0:
+
+- Against a real sheet with nine role lines, `session-start.sh` with `T3CODE_THREAD_ID` set wrote 3144 bytes for `claude` and `codex`, the same bytes for each, where 2.10.0 wrote 1852. The routing text grew by 411 bytes and the sheet's lines take 881. The `antigravity` and `devin` replies parse as JSON, and each decoded string equals the `claude` output. `kiro` writes its paragraph and then the same lines. With that sheet set to `session hook: off`, `claude` and `codex` wrote nothing and `antigravity` wrote `{}`. Without `T3CODE_THREAD_ID`, both wrote nothing. With no sheet, `claude` wrote the routing text alone.
+- On 2.10.0's scripts, the 130 new tests in `tests/session-hook.test.mjs` that expect the sheet's lines fail, and CI's Windows job fails the 43 in `tests/session-hook-windows.test.mjs`, each with the `Model sheet` lines missing. The tests that expect nothing when the hook is off or the session is outside T3 pass on 2.10.0, so each was run against a changed `session-start.sh`. One that shows the sheet's lines when the hook is off fails 106 of them. One that writes the header with no role line fails 143, every no-sheet and no-role-line case among them, and one that keeps every comment fails the 8 for the sheet `/setup-pstack` writes.
+- `bun tools/generate.mjs --check` reports 14 generated files current. `GIT_CONFIG_GLOBAL=/dev/null bun test tests/ --timeout 30000` passes 899, skips 196, and fails 0. The 132 new passes are the new sheet and host cases, and the 49 new skips are their Windows cases.
+- shellcheck 0.11.0 passes on `session-start.sh`.
+
+No run was in a live T3 thread. Whether a T3 chat now starts its subagents through `delegate_task` is checked after the release, by comparing chats before and after it.
+
+## 2.10.0 - A /no-prose skill, and the Eval playbook preregisters its controls
+
+t3-pstack moves to Lauren Tan's pstack at cursor/plugins `aa9d1df` ([pstack #1422](https://github.com/cursor/plugins/pull/1422)) for all three components, and pstack's version moves from 0.15.50 to 0.15.51. Only pstack changed upstream. cursor-team-kit and thermos have no change between `eb55343` and `aa9d1df`, and their pins move with pstack's.
+
+**What changed upstream.**
+
+- `/no-prose` is a new skill. It keeps Lauren's `disable-model-invocation: true`, so it runs when the user types it. It lists the agent-facing prose in scope, the repository root unless the user names files or folders, and sorts each claim into one that restates code, one a check could enforce, or a judgment call. It deletes claims that code or an existing check already enforces, and turns the other enforceable ones into types, lints, or tests that fail on a real violation, then deletes the prose they replace. Operational, risk, and policy rules stay until real code enforces them. Prose that survives goes through a blinded ablation per the Eval playbook: full instructions, domain-only instructions, and minimal root instructions, 3 replicates each, a prune rule written down before any run, a transcript audit for what each run opened, and blinded grading by probe tests and a judge from another vendor. Text that misses the bar is deleted.
+- The Eval playbook scales the experiment to the change and skips a full eval for a mechanical fix. Step 1 preregisters the variants, tasks, checks, exclusion rule, and promote threshold, pairs the variant with an unmodified control on the same `(task, model)` cells, adds a negative-control task when the edit could over-trigger, and ablates a multi-part edit. Deterministic checks grade first, and the judge scores only what they cannot, or is skipped when they decide. Pairwise judging swaps the A/B order across two passes and checks whether winners are just longer. A baseline pilot rules out ceiling and floor effects, and each cell runs `k >= 2` trials when variance could flip the verdict. The transcript audit confirms the treatment opened the variant and the control read no sibling variant, git history, or other run, and reports intention-to-treat totals first. Prose and judgment outputs come with blinded baseline-vs-variant pairs for the operator, and the reply recommends promote, trim, or reject.
+- poteto-help gains a `/no-prose` row and a close call that splits it from `/correct`. `references/recipes.md` gains a `/no-prose` recipe and the `/reframe` recipe that 2.7.0 lacked.
+
+**What the port adapted.**
+
+- One new substitution, for `/no-prose`'s inventory list. Lauren names `.cursor/rules/**` and `.cursor/skills/**`, which the denylist stops. The rule names each harness's rule and skill directories in their place, as each installed harness loads them: `.claude/rules/**` and `.claude/skills/**` on Claude Code 2.1.335, `.agents/rules/**` and `.agents/skills/**` on Antigravity 1.5.22, `.kiro/steering/**` and `.kiro/skills/**` on Kiro 3.5.0, `.devin/rules/**` and `.devin/skills/**` on Devin 3000.16.11, and `.agents/skills/**` on Codex 0.173, which has no prose rules directory. It lists every harness, not only the one running, because the audit covers a repository other agents also work in. The rest of the skill is Lauren's text.
+- The Eval playbook needed no new rule. Its two T3 rewrites anchor on sentences Lauren kept word for word, so step 4's dispatch-only agent still runs on `claudeAgent/claude-opus-5-5 effort=medium`, and step 6 still reads each candidate's T3 thread with `t3_thread_read`. Step 5's judge "from a vendor other than yours" matches arena's Phase C on T3, which never picks the parent's vendor and counts Fable as Claude.
+- poteto-help's row, its close call, and both recipes are Lauren's lines as she wrote them. Upstream's README rows, guide section, and version bump sit outside every synced component. The README's skill count moves to 68.
+
+This is a minor release, since it adds a skill. No user has to act, and neither hooks file changes. Run `npx -y github:chhoumann/t3-pstack update` after it, as after every release, so Codex trusts the hook again and each Antigravity profile and Kiro home gets the new skill.
+
+**Verification.**
+
+On macOS 27.0:
+
+- `bun tools/generate.mjs --check` reports 14 generated files current, and its frontmatter, link, layout, marketplace, and hooks checks pass. `GIT_CONFIG_GLOBAL=/dev/null bun test tests/ --timeout 30000` passes 767, skips 147, and fails 0, as on 2.9.1.
+- The dry run of each component at `aa9d1df` exits 0: pstack leaves 590 files unchanged with 16 declared forks and 630 changed lines, as on 2.9.1, cursor-team-kit leaves 6 unchanged, and thermos leaves 5 unchanged. Every one of the 143 rules matches.
+- Against upstream's files at `aa9d1df`, `no-prose/SKILL.md` differs only in the inventory line the new rule rewrites, with the same frontmatter and mode, and `references/recipes.md` matches byte for byte. `eval.md` differs only in the two lines its existing rules rewrite, and `poteto-help/SKILL.md` only in lines its existing rules rewrote before this sync.
+- markdownlint-cli2 0.18.1 passes on 156 files, and lychee 0.24.2's offline link check passes.
+
+No run was on Windows or Linux, and none was in a live T3 thread.
+
 ## 2.9.1-meos.4 - meos-factory matches the MEOS Hub of 2026-12-05
 
 The MEOS Hub deployed on 2026-12-05 (massive-edge-os `58066cbb`) checks what a Gate names, carries drafts for other people, and gives each Release an id and its own branch. `meos-factory` now uses these commands.
