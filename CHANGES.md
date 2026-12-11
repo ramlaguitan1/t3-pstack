@@ -10,6 +10,7 @@ Merges `chhoumann/t3-pstack` `v2.10.0` through `v2.11.0` (`89bba3c..049a19e`) in
 - Updates `session-start.sh` and `session-start.ps1` to append the model sheet role lines after `session-start-context.md` and explicitly route working subagents through `delegate_task` (`v2.10.1`), preserving MEOS ACP bridge and Dell Linux VM offload instructions.
 - Adds the coordinator stop rule to `poteto-mode/SKILL.md` so a turn with unassigned unblocked units reports a stop (`v2.10.2`).
 - Adds OpenCode host support (`hooks/opencode.mjs`, `tools/install/opencode.mjs`, `docs/OPENCODE.md`) and appends `${XDG_CONFIG_HOME:-~/.config}/opencode/t3-pstack/` to `poteto-agent.md`, `poteto-mode/SKILL.md`, and `poteto-mode/worker.md` (`v2.11.0`), preserving MEOS ledger/compact instructions and Dell Linux VM offload rules.
+- Makes CI green again, red on `main` since 2026-12-01: declares the MEOS forks of `create-verification-skill/SKILL.md`, `playbooks/autopilot-full.md`, and `worker.md` in `tools/forks.json`, rewords the two MEOS lines that said "sidebar" (a Cursor UI term on the denylist), sets the README skill count to 69, and lets the README installer tag name the upstream release a `-meos.N` release builds on.
 
 ## 2.11.0 - OpenCode threads load t3-pstack
 

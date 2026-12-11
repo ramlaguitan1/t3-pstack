@@ -25,7 +25,8 @@ describe("README facts match the tree", () => {
   });
 
   test("the pinned installer command names this release's tag", () => {
-    const version = readFileSync(join(repoRoot, "VERSION"), "utf8").trim();
+    // A MEOS fork release (2.11.0-meos.1) documents the upstream tag it builds on.
+    const version = readFileSync(join(repoRoot, "VERSION"), "utf8").trim().replace(/-meos\.\d+$/, "");
     expect([...readme.matchAll(/npx -y github:chhoumann\/t3-pstack#v([^\s`]+)/g)].map((m) => m[1])).toEqual([version]);
   });
 
