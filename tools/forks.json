@@ -14,7 +14,7 @@
     },
     "plugins/pstack/skills/poteto-mode/SKILL.md": {
       "kind": "policy",
-      "why": "Carries four rules from Michael Denyer's pstack-claude in T3 wording plus MEOS model routing (200k code / 300k UI Claude instances, Sonnet routine tasks, GPT-6.1 Terra verifier, Haiku/DeepSeek Flash swarm fallback, native antigravity -> antigravity_2 failover, and Boxes.dev VM offloading).",
+      "why": "Preserves MEOS model sheet effort, the Owner's thread model, separate Astra planning, fresh fallback workers, independent verification, review rules, VM offloading and the on-demand Astra reference.",
       "since": "2.0.0-rc.2",
       "upstream": "not-proposed"
     },
@@ -38,7 +38,7 @@
     },
     "plugins/pstack/skills/poteto-mode/playbooks/shipping.md": {
       "kind": "policy",
-      "why": "Adds --match-head-commit <head> head guard and merge-gate stop, plus MEOS independent verifier on codex/gpt-6.1-terra as Gatekeeper (Stagehand + verify-* in VMs, quiet board pause on PASS+NOTES/FAIL) and staging-repo promotion via promote.",
+      "why": "Keeps fresh non-author swarm verification as the MEOS Gatekeeper, Stagehand and verify-* in VMs, staging promotion via promote, and the --match-head-commit merge guard.",
       "since": "2.0.0-rc.2",
       "upstream": "not-proposed"
     },
