@@ -31,6 +31,12 @@ bun test tests/ --timeout 30000
 git diff --check
 ```
 
+## Publish the fork tag
+
+Follow the [release procedure](../CONTRIBUTING.md#releasing) in `ramlaguitan1/t3-pstack`. After checks pass and the approved change merges, verify the merge commit against the reviewed tree. Create a lightweight tag on that commit. An annotated tag can make Codex reinstall the same plugin at startup.
+
+Before installation, run `git ls-remote origin "refs/tags/v$(cat VERSION)"` from the merged checkout. The returned SHA must equal the merge commit. If the tag exists at another commit, stop and investigate. Never move a published tag.
+
 ## Check a released build
 
 After the fork tag exists, run these commands from your home directory on each T3 machine. Replace the tag for later releases. Keep the same source for both commands.
