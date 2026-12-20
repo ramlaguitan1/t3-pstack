@@ -50,9 +50,13 @@ Restart the provider servers. In a fresh T3 thread, check the loaded version and
 - A single adversarial review uses Fable 5.2. A cross-family review runs every `interrogate reviewers` entry. Arena keeps its own runners and cross-vendor judge.
 - Simulate a quota failure. Check that the old worker stops before its replacement resumes the work. Both existing threads keep their models.
 
-## Remove duplicate local rules
+## Check local Codex settings
 
-On Dell, `~/.codex/AGENTS.md` links to `~/.claude/CLAUDE.md`. Check with `ls -l` before editing either file. After all affected hosts pass the checks, remove only the duplicate Pstack routing block from the shared source. Keep the rule that gives Pstack dispatch precedence. Preserve Council, non-Pstack dispatch, and machine-specific rules. Leave model values in the sheet. Repeat the checks in fresh threads. Never patch an installed plugin cache.
+On Dell and M1, the harness sync links `~/.codex/AGENTS.md` to `~/.claude/CLAUDE.md`. Keep shared policy there. Keep Astra procedures in the plugin reference. The Astra installer writes through this link, so skip it.
+
+Check the Codex skill list for duplicate names after each sync. Compare the paths and contents first. Move stale `.pre-sync` directories or redundant local copies outside skill discovery. Preserve the originals and the active links. On Dell, check `ardia`, `cua-driver`, `impeccable`, and `treg`. On M1, check `ardia` and `cua-driver`.
+
+The optional local `~/.codex/astra.config.toml` selects `gpt-6.3-astra` at `medium` for `codex -p astra`. It does not select T3 workers. Preserve each machine's model sheet and base Codex settings.
 
 ## Roll back
 
