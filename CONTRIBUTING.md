@@ -4,6 +4,8 @@ Thanks for helping out. This repo is a **port**, not an original work: the skill
 
 [CONTEXT.md](CONTEXT.md) is the glossary for the terms below.
 
+Before merging upstream into the MEOS fork, follow the [MEOS upgrade and rollback guide](docs/MEOS.md).
+
 ## The sync boundary
 
 Upstream owns the skill text. This port owns the rewrite of upstream's Cursor mechanics into their T3 form, and nothing else. The rewrite has two parts:

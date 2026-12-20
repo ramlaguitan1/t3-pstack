@@ -1,5 +1,11 @@
 # CHANGES
 
+## 3.0.0-meos.2 - Keep MEOS routing across updates
+
+Poteto Mode keeps the Owner's thread model and each role's configured effort. Planning uses a separate Astra child at `xhigh`. Quota recovery starts a fresh child. Factory and Shipping use independent verifiers from `swarm workers`.
+
+The [MEOS upgrade guide](docs/MEOS.md) covers the routing checks and the on-demand Astra reference.
+
 ## 3.0.0-meos.1 - Sync upstream t3-pstack 2.11.1 through 3.0.0
 
 Merges `chhoumann/t3-pstack` `v2.11.1` through `v3.0.0` (`049a19e..59047b7`) into the MEOS soft fork (`v2.11.0-meos.1`) while preserving all MEOS Factory, model routing, VM offload, compaction ledger, and staging customizations:
