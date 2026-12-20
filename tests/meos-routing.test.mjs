@@ -11,7 +11,7 @@ const shipping = skillText("poteto-mode/playbooks/shipping.md");
 
 test("MEOS keeps the Owner's thread and delegates planning separately from implementation", () => {
   expect(routingBeforeModels).toMatch(/lead.*Owner.*model/i);
-  expect(routingBeforeModels).toMatch(/architecture or planning.*codex\/gpt-6\.3-astra reasoningEffort=xhigh/i);
+  expect(routingBeforeModels).toMatch(/architecture or planning.*codex\/gpt-6\.3-astra reasoningEffort=high/i);
   expect(routingBeforeModels).toMatch(/model sheet.*effort unchanged/i);
   expect(routingBeforeModels).toMatch(/never change an existing thread.*unless the Owner asks/i);
   expect(factory).toMatch(/keep the lead model.*Hub/i);

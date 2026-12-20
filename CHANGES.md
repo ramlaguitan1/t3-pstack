@@ -1,5 +1,9 @@
 # CHANGES
 
+## 3.0.0-meos.3 - Use Astra High for planning
+
+Changes Poteto Mode's separate architecture and planning step from `codex/gpt-6.3-astra reasoningEffort=xhigh` to `codex/gpt-6.3-astra reasoningEffort=high`. Updates the MEOS routing check and upgrade guide to match.
+
 ## 3.0.0-meos.2 - Keep MEOS routing across updates
 
 Poteto Mode keeps the Owner's thread model and each role's configured effort. Planning uses a separate Astra child at `xhigh`. Quota recovery starts a fresh child. Factory and Shipping use independent verifiers from `swarm workers`.
