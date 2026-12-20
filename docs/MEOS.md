@@ -42,7 +42,7 @@ Before installation, run `git ls-remote origin "refs/tags/v$(cat VERSION)"` from
 After the fork tag exists, run these commands from your home directory on each T3 machine. Replace the tag for later releases. Keep the same source for both commands.
 
 ```sh
-release=github:ramlaguitan1/t3-pstack#v3.0.0-meos.2
+release=github:ramlaguitan1/t3-pstack#v3.0.0-meos.3
 npx -y "$release" update --source ramlaguitan1/t3-pstack
 npx -y "$release" doctor --source ramlaguitan1/t3-pstack
 ```
@@ -51,7 +51,7 @@ Resolve any setup warning using the [setup guide](SETUP.md). Compare the sheet w
 
 Restart the provider servers. In a fresh T3 thread, check the loaded version and sheet. Compare the dispatch ledger and actual child targets with these cases. Check a separate standalone session for unexpected Pstack instructions.
 
-- Planning runs separately on Astra at `xhigh`. Implementation keeps the matching code role's effort. UI work also loads `ui-craft`.
+- Planning runs separately on Astra at `high`. Implementation keeps the matching code role's effort. UI work also loads `ui-craft`.
 - Routine work and independent verification use `swarm workers`. The verifier starts fresh and did not write the change.
 - A single adversarial review uses Fable 5.2. A cross-family review runs every `interrogate reviewers` entry. Arena keeps its own runners and cross-vendor judge.
 - Simulate a quota failure. Check that the old worker stops before its replacement resumes the work. Both existing threads keep their models.
@@ -66,4 +66,4 @@ The optional local `~/.codex/astra.config.toml` selects `gpt-6.3-astra` at `medi
 
 ## Roll back
 
-Set `release` to the previous working fork tag, for example `github:ramlaguitan1/t3-pstack#v3.0.0-meos.1`. Repeat the two pinned commands. Restore the saved sheet and any local overrides that the earlier version needs. Restart provider servers and check the restored routing against the saved settings. If you used a local checkout as the source, use that saved revision with the same local `--source` path instead.
+Set `release` to the previous working fork tag, for example `github:ramlaguitan1/t3-pstack#v3.0.0-meos.2`. Repeat the two pinned commands. Restore the saved sheet and any local overrides that the earlier version needs. Restart provider servers and check the restored routing against the saved settings. If you used a local checkout as the source, use that saved revision with the same local `--source` path instead.

@@ -90,7 +90,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 Use `delegate_task` with `mode: "async"` and `runtimeMode: "full-access"`. Give read-only children the instruction "inspect only, change no file". Pass file paths instead of inline context. Use the [model sheet](#models) for each role. Keep its provider, model, options and effort unchanged unless the Owner requests a change. This also applies when a playbook says to pick a reasoning level. Only a missing role takes its skill's generated default. For `inherit-parent` or `auto`, omit `target`. If the sheet lacks `# defaults: 3`, honor its lines and recommend `/setup-pstack` once per session.
 
-- If the task needs architecture or planning, delegate it before implementation to `codex/gpt-6.3-astra reasoningEffort=xhigh`. The lead evaluates the plan. This separate step has no sheet role.
+- If the task needs architecture or planning, delegate it before implementation to `codex/gpt-6.3-astra reasoningEffort=high`. The lead evaluates the plan. This separate step has no sheet role.
 - Use the matching code role for UI and non-UI changes (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`). For UI changes, load `ui-craft`.
 - Use `judgment and prose` for judgment and writing. Use `swarm workers` for routine tasks.
 - For independent verification, start a fresh non-author Verifier using `swarm workers`. Apply the repo's `verify-*` skill and use Stagehand inside a `vmpool` devbox in VM mode.
