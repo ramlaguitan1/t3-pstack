@@ -1,5 +1,32 @@
 # CHANGES
 
+## 3.1.2-meos.1 - Sync upstream t3-pstack 3.1.0 through 3.1.2
+
+Merges `chhoumann/t3-pstack` `v3.1.0` through `v3.1.2` plus the Bun 1.5.0 CI bump (`59047b7..5055ebb`) into the MEOS soft fork (`v3.0.0-meos.3`) while preserving all MEOS routing, Factory, VM offload, Stagehand, compaction ledger, and staging customizations:
+
+- **v3.1.0 (`ba7ac34`)**: ports `control-ui` from Cursor Team Kit with T3 shared preview guidance and Playwright/CDP examples, removes `control-ui` from the sync exclude list and denylist, and fixes Codex `plugin/list` timeouts by scanning replies once and querying local marketplaces only (`#120`, `#121`, `#122`).
+- **v3.1.1 (`405496d`)**: adds `.gitattributes` (`* -text`) so Git checkouts preserve release bytes under `core.autocrlf=true` and adds Windows Codex E2E CI coverage (`#123`, `#124`).
+- **v3.1.2 (`98fe7ae`)**: removes verified single-plugin Git marketplaces before removing the Codex plugin during `disable`, validates caches before removing sources, and recovers orphan Codex caches left behind while `t3-pstack` is off (`#125`).
+- **CI (`982dc92`, `5055ebb`)**: bumps `actions/setup-node` to 7.2.0 (`#119`) and Bun to 1.5.0 (`#126`).
+- **MEOS forks preserved**: resolved the single declared-fork overlap in `plugins/pstack/skills/poteto-mode/SKILL.md` by retaining MEOS verify-skill lookup order and Stagehand v3 headless verification alongside `/control-ui` for interactive web and Electron checks; updated `README.md` to 70 skill directories (`69` upstream + `meos-factory`) and `docs/MEOS.md` to `3.1.2-meos.1`.
+
+## 3.1.2 - Fix Codex cleanup when the marketplace is gone
+
+A marketplace refresh during `disable` could restore the plugin cache and leave `update` and `doctor` stuck. `disable` now removes the verified single-plugin Git marketplace before removing the plugin.
+
+If `t3-pstack` is off, run `npx -y github:chhoumann/t3-pstack update` to remove the recognized cache and stale hook approval. If ownership is unclear, `doctor` explains how to review and remove the plugin.
+
+## 3.1.1 - Fix Codex installs with Git line ending conversion enabled
+
+Git now checks out the same bytes the installer verifies, even with `core.autocrlf=true` ([#123](https://github.com/chhoumann/t3-pstack/issues/123)). Previously, Git could convert the Codex marketplace copy to CRLF. The installer then rejected the plugin, and `doctor` could report a previously trusted hook as `modified`.
+
+Once `v3.1.1` is published, run `npx -y github:chhoumann/t3-pstack update` from 3.1.0 or retry `npx -y github:chhoumann/t3-pstack install` if setup failed. The checkout rule ships in the new tag. Retrying the old tag still uses the old rules.
+
+## 3.1.0 - Add control-ui for web and Electron apps
+
+- Port `control-ui` from Cursor Team Kit. For browser work you request, it uses the tool you name or defaults to T3's shared preview when available. Project tests use their own runner. The skill includes Playwright and CDP examples for local checks.
+- Fix Codex `plugin/list` timeouts during installation and `doctor` ([#120](https://github.com/chhoumann/t3-pstack/issues/120)). The installer now asks only for local marketplaces, including installed Git marketplaces, and scans each chunk of the reply once.
+
 ## 3.0.0-meos.3 - Use Astra High for planning
 
 Changes Poteto Mode's separate architecture and planning step from `codex/gpt-6.3-astra reasoningEffort=xhigh` to `codex/gpt-6.3-astra reasoningEffort=high`. Updates the MEOS routing check and upgrade guide to match.
