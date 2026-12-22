@@ -99,12 +99,14 @@ Use `delegate_task` with `mode: "async"` and `runtimeMode: "full-access"`. Give 
 
 Outside reviews and panels, keep configured roles unchanged. Consider Fable as a fallback only after two Opus 5.5 xhigh attempts fail the same check. Never add `fastMode` to an Opus target.
 
-**Child fallback.** If a child hits a usage, quota, rate or credit limit, avoid that provider instance until reset. If T3 rejects a target, never retry the rejected entry. Check `orchestrator_capabilities`. Apply these rules to new children only.
+**Child fallback.** If a child hits a usage, quota, rate or credit limit — or pauses in `starting` for usage-limit recovery — avoid that provider instance until reset. Never wait for a Gemini (`antigravity*`) reset. If T3 rejects a target, never retry the rejected entry. Check `orchestrator_capabilities`. Apply these rules to new children only.
 
-- For Gemini 4 Neon, first try another enabled `antigravity*` instance with the same model and options.
+- For Gemini (`antigravity*`, Gemini 4 Neon or Gemini Helium), first try another enabled `antigravity*` instance with the same model and options. Once all `antigravity*` instances hit quota or pause for recovery, **never wait for Gemini**:
+  - **Adversarial reviews (`interrogate`) and Arena (`arena runners`, `arena cross-judge pool`):** cancel the Gemini Neon seat and **skip Gemini Neon**. Continue immediately with the remaining non-Gemini reviewers, runners, or judges and record `skipped Gemini 4 Neon: quota` in the ledger. Record `BLOCKED: independent review` only if zero non-author reviewers remain.
+  - **Working subagents (`perf-issue`, `hillclimb`, `swarm workers`, and `Verifier`):** cancel the exhausted Gemini child and fall back immediately to the model sheet's `bug-fix` role (Opus 5.5 at high effort). For a `Verifier`, keep the replacement fresh and non-author — if the author used Opus 5.5, fall back to the `feature, refactoring` role (`codex/gpt-6.3-astra reasoningEffort=high`).
 - For an Arena judge, use the next eligible vendor in the pool or skip the judge and report why.
 - For other reviews, use an available configured reviewer from a different family than the author. Prefer a family absent from the remaining panel. Never count a duplicate family as additional diversity. If only the author's family remains, record `BLOCKED: independent review`.
-- If the Verifier run fails or reaches quota, follow Swarm's fallback for a rejected target. Keep the replacement fresh and independent. A `FAIL` verdict reports a failed check. It does not trigger fallback.
+- If the Verifier run fails or reaches quota, apply the Gemini fallback above when on Gemini, otherwise follow Swarm's fallback for a rejected target. Keep the replacement fresh and independent. A `FAIL` verdict reports a failed check. It does not trigger fallback.
 - For other workers, follow the calling skill's fallback or use the role's generated default if different. For a rejection, try another available target of the same family.
 
 If no eligible target remains, report the blocked step.
