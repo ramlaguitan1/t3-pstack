@@ -42,7 +42,7 @@ Before installation, run `git ls-remote origin "refs/tags/v$(cat VERSION)"` from
 After the fork tag exists, run these commands from your home directory on each T3 machine. Replace the tag for later releases. Keep the same source for both commands.
 
 ```sh
-release=github:ramlaguitan1/t3-pstack#v3.1.2-meos.1
+release=github:ramlaguitan1/t3-pstack#v3.1.2-meos.2
 npx -y "$release" update --source ramlaguitan1/t3-pstack
 npx -y "$release" doctor --source ramlaguitan1/t3-pstack
 ```
