@@ -1,5 +1,13 @@
 # CHANGES
 
+## 3.1.2-meos.2 - Take fallback models from the model sheet
+
+The fallback rules named Opus 5.5, so they went stale when the model sheet moved to Opus 5.6. They now name sheet roles.
+
+- A Verifier that loses Gemini falls back to the `bug-fix` role, or to `judgment and prose` when the author ran on the `bug-fix` role's model family.
+- A Claude working subagent at its limit falls back to Gemini 4 Neon, then GPT-6.3 Astra. Other `claude*` instances share the same account.
+- A small Factory issue is reviewed by the Hub's reviewer model when the sheet's `interrogate reviewers` has it and the author ran on another family.
+
 ## 3.1.2-meos.1 - Sync upstream t3-pstack 3.1.0 through 3.1.2
 
 Merges `chhoumann/t3-pstack` `v3.1.0` through `v3.1.2` plus the Bun 1.5.0 CI bump (`59047b7..5055ebb`) into the MEOS soft fork (`v3.0.0-meos.3`) while preserving all MEOS routing, Factory, VM offload, Stagehand, compaction ledger, and staging customizations:
