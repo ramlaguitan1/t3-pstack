@@ -6,7 +6,7 @@ The fallback rules named Opus 5.5, so they went stale when the model sheet moved
 
 - A Verifier that loses Gemini falls back to the `bug-fix` role, or to `judgment and prose` when the author ran on the `bug-fix` role's model family.
 - A Claude working subagent at its limit falls back to Gemini 4 Neon, then GPT-6.3 Astra. Other `claude*` instances share the same account.
-- A small Factory issue is reviewed by the Hub's reviewer model when the sheet's `interrogate reviewers` has it.
+- A small Factory issue is reviewed by the Hub's reviewer model when the sheet's `interrogate reviewers` has it and the author ran on another family.
 
 ## 3.1.2-meos.1 - Sync upstream t3-pstack 3.1.0 through 3.1.2
 
