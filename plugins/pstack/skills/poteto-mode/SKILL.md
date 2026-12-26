@@ -93,7 +93,7 @@ Use `delegate_task` with `mode: "async"` and `runtimeMode: "full-access"`. Give 
 - If the task needs architecture or planning, delegate it before implementation to `codex/gpt-6.3-astra reasoningEffort=high`. The lead evaluates the plan. This separate step has no sheet role.
 - Use the matching code role for UI and non-UI changes (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`). For UI changes, load `ui-craft`.
 - Use `judgment and prose` for judgment and writing. Use `swarm workers` for routine tasks.
-- For independent verification, start a fresh non-author Verifier using `swarm workers`. Apply the repo's `verify-*` skill and use Stagehand inside a `vmpool` devbox in VM mode.
+- For independent verification, start a fresh non-author Verifier using `swarm workers`. Apply the repo's `verify-*` skill.
 - For a single adversarial review, use the Fable 5.2 entry in `interrogate reviewers`. If that entry is missing, use Fable 5.2 from the generated panel defaults. For cross-family review, run every entry in `interrogate reviewers`. Count Fable separately from Opus for family diversity.
 - Arena uses `arena runners` and its own `arena cross-judge pool`. Keep its cross-vendor rule. Fable and Opus share a vendor.
 
@@ -120,7 +120,7 @@ Before replacing a child, stop its run so T3 cannot resume duplicate work at res
 
 Record the role, original target, replacement target and reason in the dispatch ledger.
 
-**VM execution & verification (Dell Linux = control-plane only).** Dell Linux runs T3 Code agents, OpenBot, and MEOS Hub ONLY. In BOTH manual `/poteto-mode` sessions and Factory runs, NEVER run Docker/Supabase stacks, local dev servers (`next dev`, `vite`, isolated Hub), headless browsers (`stagehand-qa.cjs`/Chromium), or heavy builds/test suites (`go test`, `vitest`, `jest`, `cargo`, `npm run build`, `pytest` suites) on Dell Linux whenever a `vmpool` boxes.dev project exists for the repo. Always offload them to a boxes.dev devbox via `vm-offload` (`vm-pool` skill) — using `factory-promention-v2` (5 accounts `a..e`) for `promention-v2` — pull evidence back to Dell Linux, and destroy the devbox when done. Do not conserve VM hours by running heavy workloads on Dell Linux.
+**Heavy work runs on Google Cloud, never on Dell Linux.** In manual sessions and Factory runs, in every repo, run tests, typecheck, lint, builds and browser suites with `heavy-slot <command>` in the worktree. For a dev server or a Docker/Supabase stack, use `vm-offload` (`vm-pool` skill), pull the evidence back, and destroy that VM when done. Copy no client credential to a VM.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 

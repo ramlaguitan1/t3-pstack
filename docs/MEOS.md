@@ -20,7 +20,7 @@ The [Astra project](https://github.com/51bodila/101-percent-of-astra-6.3) inspir
 
 1. Record the working fork tag and save the current model sheet outside the checkout. Keep any local instruction changes with that backup.
 2. Merge the chosen `chhoumann/t3-pstack` tag into a fork update branch. Inspect every file above, even after a clean merge. For changes to the Cursor pin, follow the [sync procedure](../CONTRIBUTING.md#running-a-sync).
-3. Update `VERSION` and [CHANGES.md](../CHANGES.md). Run the checks below at the repository root with Bun 1.5.0. On Dell in local mode, prefix each test command with `heavy-slot`.
+3. Update `VERSION` and [CHANGES.md](../CHANGES.md). Run the checks below at the repository root with Bun 1.5.0. On Dell, prefix each test command with `heavy-slot`.
 4. Review the generated manifests and the diff. If a routing check fails, compare the instructions with the sheet before changing the test.
 
 ```sh
