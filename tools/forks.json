@@ -8,7 +8,7 @@
     },
     "plugins/pstack/skills/create-verification-skill/SKILL.md": {
       "kind": "policy",
-      "why": "Adds the MEOS Dell Linux control-plane rule: a generated verify skill runs builds, dev servers, and Stagehand checks inside a boxes.dev devbox through vm-offload when the repo has a vmpool project, and destroys the devbox when done.",
+      "why": "Adds the MEOS heavy-work rule: a generated verify skill runs builds, dev servers and stacks on a Google Cloud VM through vm-offload, and destroys the VM when done.",
       "since": "2.6.2-meos.7",
       "upstream": "not-proposed"
     },
@@ -110,7 +110,7 @@
     },
     "plugins/pstack/skills/poteto-mode/worker.md": {
       "kind": "policy",
-      "why": "Adds the MEOS Dell Linux control-plane rule for leaf workers: Docker, dev servers, headless browsers, and heavy builds or test suites run in a boxes.dev devbox through vm-offload when the repo has a vmpool project.",
+      "why": "Adds the MEOS heavy-work rule for leaf workers: tests, builds, browser suites, dev servers and stacks run on Google Cloud through heavy-slot or vm-offload.",
       "since": "2.6.2-meos.7",
       "upstream": "not-proposed"
     },
