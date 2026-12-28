@@ -2,7 +2,7 @@
 
 ## 3.1.2-meos.2 - Run heavy work on Google Cloud
 
-boxes.dev is retired. Poteto Mode, its worker brief, Shipping, Factory, the verification-skill author, and the session-start context now send heavy work to Google Cloud in every repo: `heavy-slot` for builds and tests, `vm-offload` for stacks, dev servers, and browsers. No rule depends on a `vmpool` project any more. This is the first installed MEOS release with the upstream 3.1.0 through 3.1.2 changes below.
+boxes.dev is retired. Poteto Mode, its worker brief, Shipping, Factory, the verification-skill author, and the session-start context now send heavy work to Google Cloud in every repo: `heavy-slot` for builds and tests, `vm-offload` for stacks, dev servers, and browsers. No rule depends on a `vmpool` project any more. Client repos use Google Cloud for verification and keep GitHub Actions for CI. Browser checks use the Ardia CLI, because Stagehand is no longer installed. This is the first installed MEOS release with the upstream 3.1.0 through 3.1.2 changes below.
 
 ## 3.1.2-meos.1 - Sync upstream t3-pstack 3.1.0 through 3.1.2
 
