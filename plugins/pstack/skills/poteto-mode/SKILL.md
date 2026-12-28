@@ -93,7 +93,7 @@ Use `delegate_task` with `mode: "async"` and `runtimeMode: "full-access"`. Give 
 - If the task needs architecture or planning, delegate it before implementation to `codex/gpt-6.3-astra reasoningEffort=high`. The lead evaluates the plan. This separate step has no sheet role.
 - Use the matching code role for UI and non-UI changes (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`). For UI changes, load `ui-craft`.
 - Use `judgment and prose` for judgment and writing. Use `swarm workers` for routine tasks.
-- For independent verification, start a fresh non-author Verifier using `swarm workers`. Apply the repo's `verify-*` skill and use Stagehand inside a `vmpool` devbox in VM mode.
+- For independent verification, start a fresh non-author Verifier using `swarm workers`. Apply the repo's `verify-*` skill and run its stack, dev server, and headless browser on a Google Cloud VM (`vm-pool` skill).
 - For a single adversarial review, use the Fable 5.2 entry in `interrogate reviewers`. If that entry is missing, use Fable 5.2 from the generated panel defaults. For cross-family review, run every entry in `interrogate reviewers`. Count Fable separately from Opus for family diversity.
 - Arena uses `arena runners` and its own `arena cross-judge pool`. Keep its cross-vendor rule. Fable and Opus share a vendor.
 
@@ -120,7 +120,7 @@ Before replacing a child, stop its run so T3 cannot resume duplicate work at res
 
 Record the role, original target, replacement target and reason in the dispatch ledger.
 
-**VM execution & verification (Dell Linux = control-plane only).** Dell Linux runs T3 Code agents, OpenBot, and MEOS Hub ONLY. In BOTH manual `/poteto-mode` sessions and Factory runs, NEVER run Docker/Supabase stacks, local dev servers (`next dev`, `vite`, isolated Hub), headless browsers (`stagehand-qa.cjs`/Chromium), or heavy builds/test suites (`go test`, `vitest`, `jest`, `cargo`, `npm run build`, `pytest` suites) on Dell Linux whenever a `vmpool` boxes.dev project exists for the repo. Always offload them to a boxes.dev devbox via `vm-offload` (`vm-pool` skill) — using `factory-promention-v2` (5 accounts `a..e`) for `promention-v2` — pull evidence back to Dell Linux, and destroy the devbox when done. Do not conserve VM hours by running heavy workloads on Dell Linux.
+**VM execution & verification (Dell Linux = control-plane only).** Dell Linux runs T3 Code agents, OpenBot, and MEOS Hub ONLY. In BOTH manual `/poteto-mode` sessions and Factory runs, NEVER run Docker/Supabase stacks, local dev servers (`next dev`, `vite`, isolated Hub), headless browsers (`stagehand-qa.cjs`/Chromium), or heavy builds/test suites (`go test`, `vitest`, `jest`, `cargo`, `npm run build`, `pytest` suites) on Dell Linux, in any repo. Always run them on Google Cloud (`vm-pool` skill): `heavy-slot <command>` for a build, test suite, typecheck, or lint, and `vm-offload up/exec/forward/pull/down` for a stack, dev server, or browser. Pull evidence back to Dell Linux, and destroy the VM when done. boxes.dev, `vmpool`, and `dvb` are retired. Do not conserve VM hours by running heavy workloads on Dell Linux.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 

@@ -1,6 +1,6 @@
 ---
 name: meos-factory
-description: "Runs one MEOS Factory Job using t3-pstack (poteto-mode), reporting status to MEOS Hub and verifying in Boxes.dev VMs when configured."
+description: "Runs one MEOS Factory Job using t3-pstack (poteto-mode), reporting status to MEOS Hub and verifying on Google Cloud VMs."
 disable-model-invocation: true
 ---
 
@@ -15,7 +15,7 @@ Read the launch message for:
 - The Factory Job name, attempt number, and branch (`This is a Factory Job (<name>), attempt <n>, on the branch <branch>.`)
 - `Lane:` `bug`, `feature`, or `none yet` (when `none yet`, pick `bug` or `feature` after reading the issue and record it once with `meos job lane bug|feature`)
 - `UI:` `yes` or `no`
-- `Place:` `vm (boxes.dev project \`<uuid>\`)` or `local`
+- `Place:` `local`: a T3 thread on Dell Linux. Its builds, tests, stacks, and dev servers still run on Google Cloud (`vm-pool` skill)
 - The Job marker at `${MEOS_JOB_FILE:-$(git rev-parse --git-dir)/meos-job.json}` (read automatically by `meos job`)
 
 Read the repo's `AGENTS.md` / `CLAUDE.md` and `GLOSSARY.md` when present. Determine whether the repo uses the **staging route** (repo has a `staging` branch / covered by the `stage` skill) or the **direct route** (PRs target the default branch). **Blocked issue.** Before you claim the issue, read its open blockers: GitHub's `blockedBy` (`gh api graphql --paginate -f query='query($endCursor:String){repository(owner:"<owner>",name:"<repo>"){issue(number:<n>){blockedBy(first:100,after:$endCursor){nodes{number state url} pageInfo{hasNextPage endCursor}}}}}'`), and the repo's own blocked-issues script when it has one. When an open issue blocks this one, ask nothing and build nothing: end the Job as section 4 says for **Blocked**. Claim the issue only when both show no open blocker. Then claim the issue on GitHub by replacing `ready` with `in-progress`. A human-only marker on the issue (a `[Human]` title, or `Human-only` or `must not act on this issue` in the body) does not stop the Job. The marker asks for the Owner's review, and the Owner's `ready` label means that review is done and the issue goes to the Factory. Build it like any other issue. **The Owner already reviewed every Factory issue.** Triage sends an issue that needs a person to `planning`, and only the Owner moves it to `ready`. So each person step, approval, data change and decision that the issue, its triage comment or its planning comments name is approved. Never ask about one again: no `meos job ask`, no Gate `--check`, no `needs-human`. A step that asks a member to look at or use their own page on staging (such as "Diona checks her own inbox on staging") is a check the Verifier runs, signed in as that member (section 3). Ask the Owner only about something the issue does not settle. **The Owner holds Knowmad client decisions** (repos under `dionak42/`, since 2026-12-04). An approval that the issue, a runbook or the build asks of Diona is his: decide it from the issue, add one line to the PR ("The issue lists Diona's approval for <what>. Ram holds this decision."), and go on. Go to Diona only for access that only she has (a role, a login, a secret, a Google Cloud permission), or for a change that breaks work she does now. Write as the Owner on GitHub with no AI disclaimers or `Co-Authored-By` footers.

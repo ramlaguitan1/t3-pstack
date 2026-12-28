@@ -1,5 +1,9 @@
 # CHANGES
 
+## 3.1.2-meos.2 - Run heavy work on Google Cloud
+
+boxes.dev is retired. Poteto Mode, its worker brief, Shipping, Factory, the verification-skill author, and the session-start context now send heavy work to Google Cloud in every repo: `heavy-slot` for builds and tests, `vm-offload` for stacks, dev servers, and browsers. No rule depends on a `vmpool` project any more. This is the first installed MEOS release with the upstream 3.1.0 through 3.1.2 changes below.
+
 ## 3.1.2-meos.1 - Sync upstream t3-pstack 3.1.0 through 3.1.2
 
 Merges `chhoumann/t3-pstack` `v3.1.0` through `v3.1.2` plus the Bun 1.5.0 CI bump (`59047b7..5055ebb`) into the MEOS soft fork (`v3.0.0-meos.3`) while preserving all MEOS routing, Factory, VM offload, Stagehand, compaction ledger, and staging customizations:
