@@ -1,5 +1,13 @@
 # CHANGES
 
+## 3.1.2-meos.3 - Settle Factory rule conflicts
+
+- Hub text has one rule: name no model, and write each Issue and PR as the full link, also inside a `meos job` command.
+- The Factory skill states the Hub's limit of 1,000 characters for an evidence `check` or `detail`.
+- A change under `.github/workflows/` needs the Owner's yes for the exact commit before the push.
+- A step that only a person can do holds the Gate only when production fails or harms users without it.
+- CI runs shorter Windows checks, from upstream #133.
+
 ## 3.1.2-meos.2 - Run heavy work on Google Cloud
 
 boxes.dev is retired. Poteto Mode, its worker brief, Shipping, Factory, the verification-skill author, and the session-start context now send heavy work to Google Cloud in every repo: `heavy-slot` for builds and tests, `vm-offload` for stacks, dev servers, and browsers. No rule depends on a `vmpool` project any more. Client repos use Google Cloud for verification and keep GitHub Actions for CI. Browser checks use the Ardia CLI, because Stagehand is no longer installed. This is the first installed MEOS release with the upstream 3.1.0 through 3.1.2 changes below.
